@@ -1,0 +1,74 @@
+<div class="scroll-prompt" data-scroll-prompt data-visible="false" aria-hidden="true">
+  <div class="scroll-prompt__inner">
+    <svg viewBox="0 0 120 120" class="scroll-prompt__ring">
+      <defs>
+        <path
+          id="scroll-prompt-circle"
+          d="M 60,60 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0"
+        ></path>
+      </defs>
+      <text class="scroll-prompt__text">
+        <textPath href="#scroll-prompt-circle">
+          SCROLL + SCROLL + 
+        </textPath>
+      </text>
+    </svg>
+
+    <span class="scroll-prompt__center">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="scroll-prompt__icon"
+      >
+        <path d="M12 5v12"></path>
+        <path d="m6 13 6 6 6-6"></path>
+      </svg>
+    </span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const prompt = document.querySelector("[data-scroll-prompt]");
+    const worksSection = document.querySelector("[data-works-section]");
+
+    if (!(prompt instanceof HTMLElement)) {
+      return;
+    }
+
+    const BOTTOM_THRESHOLD = 12;
+
+    let worksObserver = null;
+
+    const hasRemainingWorks = () =>
+      worksSection instanceof HTMLElement ? worksSection.dataset.atEnd !== "true" : false;
+
+    const syncVisibility = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const isScrollable = maxScroll > BOTTOM_THRESHOLD;
+      const isAtBottom = window.scrollY >= maxScroll - BOTTOM_THRESHOLD;
+      const shouldKeepShowing = hasRemainingWorks();
+
+      prompt.dataset.visible = isScrollable && (!isAtBottom || shouldKeepShowing) ? "true" : "false";
+    };
+
+    window.addEventListener("scroll", syncVisibility, { passive: true });
+    window.addEventListener("resize", syncVisibility, { passive: true });
+    window.addEventListener("pagehide", syncVisibility, { passive: true });
+
+    if (worksSection instanceof HTMLElement && "MutationObserver" in window) {
+      worksObserver = new MutationObserver(syncVisibility);
+      worksObserver.observe(worksSection, {
+        attributes: true,
+        attributeFilter: ["data-at-end"],
+      });
+    }
+
+    syncVisibility();
+  })();
+</script>

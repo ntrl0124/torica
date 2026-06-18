@@ -1,0 +1,53 @@
+---
+import Accordion from "./Accordion.astro";
+import LikesGrid from "./LikesGrid.astro";
+import SocialIcon from "./SocialIcon.astro";
+import type { LinkItem } from "../data/links";
+import type { LikeItem } from "../data/likes";
+import type { ProfileSection } from "../data/profile";
+
+interface Props {
+  name: string;
+  intro: string;
+  sections: ProfileSection[];
+  socialLinks: LinkItem[];
+  likes: LikeItem[];
+}
+
+const { name, intro, sections, socialLinks, likes } = Astro.props;
+---
+
+<div class="space-y-8">
+  <div class="profile-intro-card">
+      <h3 class="text-3xl font-black tracking-wide text-white md:text-4xl">
+        {name}
+      </h3>
+      <p class="max-w-2xl whitespace-pre-line text-justify text-sm md:text-base leading-6 text-white">
+        {intro}
+      </p>
+  </div>
+
+  <ul class="social-list">
+    {socialLinks.map((link) => (
+    <li>
+      <a
+        href={link.href}
+        class:list={["social-link", link.linkClassName]}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={link.label}
+      >
+        <SocialIcon src={link.iconSrc} label={link.label} className={link.iconClassName} />
+      </a>
+    </li>
+    ))}
+  </ul>
+
+  <div class="flex items-start flex-wrap md:flex-nowrap gap-6">
+    {sections.map((section) => (
+      <Accordion title={section.title} items={section.items} variant={section.variant} />
+    ))}
+  </div>
+
+  <LikesGrid likes={likes} />
+</div>

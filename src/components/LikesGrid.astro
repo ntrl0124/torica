@@ -1,0 +1,64 @@
+---
+import LikeModal from "./LikeModal.astro";
+import type { LikeItem } from "../data/likes";
+
+interface Props {
+  likes: LikeItem[];
+}
+
+const { likes } = Astro.props;
+---
+
+<div class="space-y-5">
+
+  <div class="likes-stage">
+    <div class="likes-grid">
+      <div class="like-tile bg-transparent hover:transform-none">
+        <h3 class="text-2xl font-black tracking-wide text-white text-center">
+          LIKES
+          <span class="pt-1 block text-center text-sm font-normal">好きなもの</span>
+        </h3>
+      </div>
+      {likes.map((like) => (
+        <button
+          type="button"
+          class="like-tile group"
+          data-like-button
+          data-like-id={like.id}
+          data-like-title={like.title}
+          data-like-description={like.description}
+          aria-label={like.title}
+        >
+          <span class="like-tile__art">
+            <img
+              src={like.imageSrc}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="like-tile__image"
+              style={like.tileImageStyle}
+            />
+          </span>
+          <span class="like-tile__action" aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="like-tile__action-icon"
+            >
+              <path d="M5 12h14"></path>
+              <path d="M12 5v14"></path>
+            </svg>
+          </span>
+          <span class="like-tile__tooltip">{like.title}</span>
+        </button>
+      ))}
+    </div>
+
+    <LikeModal likes={likes} />
+  </div>
+</div>

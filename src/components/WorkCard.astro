@@ -1,0 +1,40 @@
+---
+import type { Work } from "../data/works";
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+---
+
+<a href={work.href} class="work-card" target="_blank" rel="noreferrer">
+  <div class="work-card__thumb">
+    <img
+      src={work.thumbnailSrc}
+      alt=""
+      loading="lazy"
+      class="work-card__media work-card__image"
+    />
+    <video
+      data-work-video
+      class="work-card__media work-card__video"
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={work.thumbnailSrc}
+      aria-hidden="true"
+    >
+      <source src={work.previewVideoSrc} type="video/mp4" />
+    </video>
+  </div>
+
+  <div class="space-y-2">
+    <h3 class="text-2xl font-black tracking-tight">{work.title}</h3>
+    <p class="text-[15px] leading-7">{work.summary}</p>
+    <ul class="work-tags">
+      {work.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+  </div>
+</a>

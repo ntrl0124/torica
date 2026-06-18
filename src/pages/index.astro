@@ -1,0 +1,107 @@
+---
+import Hero from "../components/Hero.astro";
+import ProfileCard from "../components/ProfileCard.astro";
+import ScrollPrompt from "../components/ScrollPrompt.astro";
+import WorksCarousel from "../components/WorksCarousel.astro";
+import { links } from "../data/links";
+import { likes } from "../data/likes";
+import { profile } from "../data/profile";
+import { works } from "../data/works";
+import "../styles/global.css";
+
+const siteTitle = "TORICA";
+const siteDescription = "つくることが好きな道産子フリーランス、TORICAのサイトです。Webサイト・イラスト・ロゴ・モーショングラフィック・自作ツールまで、幅広く制作しています。";
+const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://torica.me";
+const canonicalUrl = `${siteUrl}/`;
+const ogImageUrl = new URL("/images/main-visual.png", siteUrl).toString();
+
+const navLinks = [
+  { label: "プロフィール", href: "#profile", tone: "default" },
+  { label: "制作物", href: "#works", tone: "default" },
+  // { label: "お問い合わせ", href: "mailto:hello@example.com", tone: "accent" }, TODO: 用意したら開通
+];
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{siteTitle}</title>
+    <meta name="description" content={siteDescription} />
+    <meta name="theme-color" content="#ECE9E2" />
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={siteDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content="TORICA のメインビジュアル" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={siteTitle} />
+    <meta name="twitter:description" content={siteDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&family=M+PLUS+1p:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+  </head>
+  <body>
+    <main class="mx-auto max-w-[1680px] overflow-hidden px-4 py-4 md:px-6 md:py-6 xl:px-8">
+      <div class="split-layout">
+        <div class="split-layout__hero">
+          <Hero
+            imageSrc="/images/main-visual.png"
+            imageAlt=""
+          />
+        </div>
+
+        <div class="split-layout__content space-y-4 xl:space-y-6">
+          <nav class="top-nav" aria-label="セクションナビゲーション">
+            {navLinks.map((link) => (
+              <a
+                href={link.href}
+                class:list={[
+                  "chip",
+                  link.tone === "accent" ? "chip--accent" : "chip--ghost",
+                ]}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <section id="profile" class="paper-card bg-accentNavy">
+            <ProfileCard
+              name={profile.name}
+              intro={profile.intro}
+              sections={profile.sections}
+              socialLinks={links}
+              likes={likes}
+            />
+          </section>
+
+          <WorksCarousel works={works} />
+
+          <!-- TODO: スクロール量が増えたら設置 -->
+          <!-- <section>
+            <LinksCard links={links} contactHref="mailto:hello@example.com" />
+          </section> -->
+
+          <p class="text-center">&copy; 2026 TORICA／INISHI</p>
+        </div>
+      </div>
+    </main>
+
+    <ScrollPrompt />
+  </body>
+</html>

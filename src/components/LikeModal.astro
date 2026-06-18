@@ -1,0 +1,135 @@
+---
+import type { LikeItem } from "../data/likes";
+
+interface Props {
+  likes: LikeItem[];
+}
+
+const { likes } = Astro.props;
+---
+
+<div class="like-modal-templates" hidden aria-hidden="true">
+  {likes.map((like) => (
+    <template data-like-template={like.id}>
+      <img
+        src={like.imageSrc}
+        alt=""
+        decoding="async"
+        class="like-modal__art"
+        style={like.modalImageStyle}
+      />
+    </template>
+  ))}
+</div>
+
+<div id="like-modal" class="like-modal" hidden>
+  <div class="like-modal__card">
+    <button type="button" class="like-modal__close" data-like-close aria-label="閉じる">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="like-modal__close-icon"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </svg>
+    </button>
+    <div class="like-modal__art-layer" data-like-icon></div>
+    <h3 class="like-modal__title" data-like-title></h3>
+    <p class="like-modal__description" data-like-description></p>
+  </div>
+</div>
+
+<script is:inline>
+  const dialog = document.getElementById("like-modal");
+
+  if (dialog instanceof HTMLDivElement) {
+    const card = dialog.querySelector(".like-modal__card");
+    const title = dialog.querySelector("[data-like-title]");
+    const description = dialog.querySelector("[data-like-description]");
+    const icon = dialog.querySelector("[data-like-icon]");
+    const openAnimationClasses = ["animate__animated", "animate__bounceInDown"];
+
+    const playOpenAnimation = () => {
+      if (!(card instanceof HTMLElement)) {
+        return;
+      }
+
+      card.classList.remove(...openAnimationClasses);
+      void card.offsetWidth;
+      card.classList.add(...openAnimationClasses);
+    };
+
+    if (card instanceof HTMLElement) {
+      card.addEventListener("animationend", () => {
+        card.classList.remove(...openAnimationClasses);
+      });
+    }
+
+    document.querySelectorAll("[data-like-button]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!(button instanceof HTMLButtonElement)) {
+          return;
+        }
+
+        const iconId = button.dataset.likeId ?? "";
+        const template = document.querySelector(`template[data-like-template="${iconId}"]`);
+
+        if (title) {
+          title.textContent = button.dataset.likeTitle ?? "";
+        }
+
+        if (description) {
+          description.textContent = button.dataset.likeDescription ?? "";
+        }
+
+        if (icon instanceof HTMLElement) {
+          if (template instanceof HTMLTemplateElement) {
+            icon.replaceChildren(template.content.cloneNode(true));
+          } else {
+            icon.replaceChildren();
+          }
+        }
+
+        dialog.hidden = false;
+        playOpenAnimation();
+      });
+    });
+
+    const closeDialog = () => {
+      dialog.hidden = true;
+    };
+
+    document.addEventListener("click", (event) => {
+      if (dialog.hidden) {
+        return;
+      }
+
+      const target = event.target;
+
+      if (!(target instanceof Node)) {
+        return;
+      }
+
+      if (target instanceof Element && target.closest("[data-like-button]")) {
+        return;
+      }
+
+      if (card instanceof HTMLElement && card.contains(target)) {
+        return;
+      }
+
+      closeDialog();
+    });
+
+    dialog.querySelectorAll("[data-like-close]").forEach((button) => {
+      button.addEventListener("click", closeDialog);
+    });
+  }
+</script>

@@ -1,0 +1,408 @@
+---
+import type { Work } from "../data/works";
+import WorkCard from "./WorkCard.astro";
+
+interface Props {
+  works: Work[];
+}
+
+const { works } = Astro.props;
+---
+
+<section id="works" class="works-section" data-works-section>
+  <div class="works-stage" data-works-stage data-peek-mode="single">
+    <div class="works-track">
+      {works.map((work, index) => (
+        <div
+          class="works-slide"
+          data-works-slide
+          data-position={index === 0 ? "active" : "after"}
+          data-distance={index}
+          aria-hidden={index === 0 ? "false" : "true"}
+        >
+          <WorkCard work={work} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const previousCleanup = window.__worksCarouselCleanup;
+
+    if (typeof previousCleanup === "function") {
+      previousCleanup();
+    }
+
+    const section = document.querySelector("[data-works-section]");
+    const stage = section?.querySelector("[data-works-stage]");
+
+    if (!(section instanceof HTMLElement) || !(stage instanceof HTMLElement)) {
+      return;
+    }
+
+    const slides = Array.from(section.querySelectorAll("[data-works-slide]")).filter(
+      (slide) => slide instanceof HTMLElement,
+    );
+
+    if (slides.length === 0) {
+      return;
+    }
+
+    let activeIndex = 0;
+    let isAnimating = false;
+    let isLocked = false;
+    let wheelAccumulator = 0;
+    let touchStartY = null;
+    let animationTimer = 0;
+    let resizeObserver = null;
+
+    const DESKTOP_BREAKPOINT = 1024;
+    const RIGHT_PEEK_THRESHOLD = 48;
+    const WIDE_PEEK_THRESHOLD = 56;
+    const WHEEL_THRESHOLD = 26;
+    const TOUCH_THRESHOLD = 42;
+    const ANIMATION_MS = 560;
+    const PAGE_EDGE_EPSILON = 2;
+
+    const getLockOffset = () => {
+      const nav = document.querySelector(".top-nav");
+
+      if (nav instanceof HTMLElement) {
+        return nav.getBoundingClientRect().bottom + 18;
+      }
+
+      return 24;
+    };
+
+    const getContentRect = () => {
+      const content = section.closest(".split-layout__content");
+      return content instanceof HTMLElement ? content.getBoundingClientRect() : section.getBoundingClientRect();
+    };
+
+    const isNearPageBottom = () =>
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - PAGE_EDGE_EPSILON;
+
+    const syncPeekMode = () => {
+      if (window.innerWidth < DESKTOP_BREAKPOINT) {
+        stage.dataset.peekMode = "single";
+        return;
+      }
+
+      const contentRect = getContentRect();
+      const rightSpace = Math.max(0, window.innerWidth - contentRect.right);
+      if (rightSpace >= WIDE_PEEK_THRESHOLD) {
+        stage.dataset.peekMode = "wide";
+        return;
+      }
+
+      stage.dataset.peekMode = rightSpace >= RIGHT_PEEK_THRESHOLD ? "both" : "left";
+    };
+
+    const syncStageHeight = () => {
+      let tallest = 0;
+
+      slides.forEach((slide) => {
+        const card = slide.firstElementChild;
+
+        if (card instanceof HTMLElement) {
+          tallest = Math.max(tallest, card.offsetHeight);
+        }
+      });
+
+      if (tallest > 0) {
+        stage.style.setProperty("--works-stage-height", `${tallest}px`);
+      }
+    };
+
+    const syncSlideState = () => {
+      const peekMode = stage.dataset.peekMode ?? "single";
+
+      slides.forEach((slide, index) => {
+        const delta = index - activeIndex;
+        let position = "far-after";
+
+        if (peekMode === "single") {
+          position = delta === 0 ? "active" : delta < 0 ? "far-before" : "far-after";
+        } else if (peekMode === "left") {
+          if (delta === 0) {
+            position = "active";
+          } else if (delta === -1) {
+            position = "before";
+          } else {
+            position = delta < -1 ? "far-before" : "far-after";
+          }
+        } else if (peekMode === "wide") {
+          if (delta === 0) {
+            position = "active";
+          } else if (delta === -1) {
+            position = "before";
+          } else if (delta === -2) {
+            position = "second-before";
+          } else if (delta === 1) {
+            position = "after";
+          } else {
+            position = delta < -2 ? "far-before" : "far-after";
+          }
+        } else {
+          if (delta === 0) {
+            position = "active";
+          } else if (delta === -1) {
+            position = "before";
+          } else if (delta === 1) {
+            position = "after";
+          } else {
+            position = delta < -1 ? "far-before" : "far-after";
+          }
+        }
+
+        slide.dataset.position = position;
+        slide.dataset.distance = String(Math.abs(delta));
+        slide.setAttribute("aria-hidden", delta === 0 ? "false" : "true");
+        slide.inert = delta !== 0;
+
+        const video = slide.querySelector("[data-work-video]");
+
+        if (video instanceof HTMLVideoElement) {
+          if (delta === 0) {
+            const playResult = video.play();
+
+            if (playResult instanceof Promise) {
+              playResult.catch(() => {});
+            }
+          } else {
+            video.pause();
+
+            if (video.currentTime !== 0) {
+              video.currentTime = 0;
+            }
+          }
+        }
+      });
+
+      section.dataset.atStart = activeIndex === 0 ? "true" : "false";
+      section.dataset.atEnd = activeIndex === slides.length - 1 ? "true" : "false";
+    };
+
+    const alignSection = () => {
+      const rawTarget = window.scrollY + section.getBoundingClientRect().top - getLockOffset();
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const target = Math.max(0, Math.min(maxScroll, rawTarget));
+
+      if (Math.abs(window.scrollY - target) > 1) {
+        window.scrollTo(0, target);
+      }
+    };
+
+    const lockBodyScroll = () => {
+      if (isLocked) {
+        return;
+      }
+
+      isLocked = true;
+      document.body.classList.add("is-works-locked");
+      alignSection();
+    };
+
+    const unlockBodyScroll = () => {
+      if (!isLocked) {
+        return;
+      }
+
+      isLocked = false;
+      document.body.classList.remove("is-works-locked");
+      wheelAccumulator = 0;
+      touchStartY = null;
+    };
+
+    const isWithinLockZone = () => {
+      const rect = stage.getBoundingClientRect();
+      const lockLine = getLockOffset();
+      const stageEnterLine = Math.max(lockLine + 110, window.innerHeight * 0.45);
+      const isInPrimaryZone = rect.top <= stageEnterLine && rect.bottom >= lockLine + 110;
+
+      if (isInPrimaryZone) {
+        return true;
+      }
+
+      const isVisibleNearBottom = rect.top <= window.innerHeight - 48 && rect.bottom >= lockLine + 48;
+      return isNearPageBottom() && isVisibleNearBottom;
+    };
+
+    const canStep = (direction) => {
+      if (direction > 0) {
+        return activeIndex < slides.length - 1;
+      }
+
+      if (direction < 0) {
+        return activeIndex > 0;
+      }
+
+      return false;
+    };
+
+    const goTo = (nextIndex, direction) => {
+      if (isAnimating || nextIndex === activeIndex) {
+        return;
+      }
+
+      activeIndex = Math.max(0, Math.min(slides.length - 1, nextIndex));
+      syncSlideState();
+      isAnimating = true;
+      window.clearTimeout(animationTimer);
+
+      const shouldRelease =
+        (direction > 0 && activeIndex === slides.length - 1) ||
+        (direction < 0 && activeIndex === 0);
+
+      animationTimer = window.setTimeout(() => {
+        isAnimating = false;
+
+        if (shouldRelease) {
+          unlockBodyScroll();
+        }
+      }, ANIMATION_MS);
+    };
+
+    const handleDirectionalInput = (direction, magnitude = 0) => {
+      if (!isLocked && !isWithinLockZone()) {
+        unlockBodyScroll();
+        return false;
+      }
+
+      if (!canStep(direction)) {
+        unlockBodyScroll();
+        return false;
+      }
+
+      lockBodyScroll();
+
+      if (isAnimating) {
+        return true;
+      }
+
+      if (magnitude && Math.abs(magnitude) < WHEEL_THRESHOLD) {
+        wheelAccumulator += magnitude;
+
+        if (Math.abs(wheelAccumulator) < WHEEL_THRESHOLD) {
+          return true;
+        }
+      }
+
+      wheelAccumulator = 0;
+      goTo(activeIndex + direction, direction);
+      return true;
+    };
+
+    const onWheel = (event) => {
+      if (event.ctrlKey) {
+        return;
+      }
+
+      const direction = Math.sign(event.deltaY);
+
+      if (direction === 0) {
+        return;
+      }
+
+      const consumed = handleDirectionalInput(direction, event.deltaY);
+
+      if (consumed) {
+        event.preventDefault();
+      }
+    };
+
+    const onTouchStart = (event) => {
+      if (event.touches.length !== 1) {
+        return;
+      }
+
+      touchStartY = event.touches[0].clientY;
+    };
+
+    const onTouchMove = (event) => {
+      if (touchStartY === null || event.touches.length !== 1) {
+        return;
+      }
+
+      const delta = touchStartY - event.touches[0].clientY;
+      const direction = Math.sign(delta);
+
+      if (direction === 0) {
+        return;
+      }
+
+      const consumed = handleDirectionalInput(direction);
+
+      if (!consumed) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (!isAnimating && Math.abs(delta) >= TOUCH_THRESHOLD) {
+        touchStartY = event.touches[0].clientY;
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
+    };
+
+    const refreshLayout = () => {
+      syncPeekMode();
+      syncStageHeight();
+      syncSlideState();
+
+      if (isLocked) {
+        alignSection();
+      }
+    };
+
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(() => {
+        refreshLayout();
+      });
+
+      const content = section.closest(".split-layout__content");
+      if (content instanceof HTMLElement) {
+        resizeObserver.observe(content);
+      }
+    }
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("resize", refreshLayout, { passive: true });
+    window.addEventListener("pagehide", unlockBodyScroll, { passive: true });
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        refreshLayout();
+      });
+    }
+
+    refreshLayout();
+
+    window.__worksCarouselCleanup = () => {
+      unlockBodyScroll();
+      window.clearTimeout(animationTimer);
+      slides.forEach((slide) => {
+        const video = slide.querySelector("[data-work-video]");
+
+        if (video instanceof HTMLVideoElement) {
+          video.pause();
+        }
+      });
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("resize", refreshLayout);
+      window.removeEventListener("pagehide", unlockBodyScroll);
+      resizeObserver?.disconnect();
+    };
+  })();
+</script>

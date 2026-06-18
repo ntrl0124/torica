@@ -1,0 +1,32 @@
+---
+import SocialIcon from "./SocialIcon.astro";
+import type { LinkItem } from "../data/links";
+
+interface Props {
+  links: LinkItem[];
+  contactHref: string;
+}
+
+const { links, contactHref } = Astro.props;
+---
+
+<div class="space-y-6 text-center">
+
+  <ul class="social-list">
+    {links.map((link) => (
+      <li>
+        <a
+          href={link.href}
+          class:list={["social-link", link.linkClassName]}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={link.label}
+        >
+          <SocialIcon src={link.iconSrc} label={link.label} className={link.iconClassName} />
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <a href={contactHref} class="button-primary contact-button">お問い合わせ</a>
+</div>

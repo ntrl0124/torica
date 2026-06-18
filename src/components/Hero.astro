@@ -1,0 +1,9 @@
+---
+const { class: className, imageSrc, imageAlt } = Astro.props;
+---
+
+<section class="hero-panel">
+  <div class:list={['hero-panel__visual hero-panel__visual--plain', className]}>
+    <img src={imageSrc} alt={imageAlt} class="hero-panel__image hero-panel__image--plain" loading="eager" />
+  </div>
+</section>

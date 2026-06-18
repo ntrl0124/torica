@@ -1,0 +1,17 @@
+---
+interface Props {
+  src: string;
+  label: string;
+  className?: string;
+}
+
+const { src, label, className = "" } = Astro.props;
+---
+
+<img
+  src={src}
+  alt={`${label} icon`}
+  class:list={["social-icon__image", className]}
+  loading="lazy"
+  decoding="async"
+/>
