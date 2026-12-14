@@ -520,7 +520,7 @@
   @media (width >= 64rem) {
     .works-slide[data-position="before"] {
       @apply z-[2] opacity-100;
-      transform: translate3d(-98.5%, 0, 0) scale(0.9);
+      transform: translate3d(-80%, 0, 0) scale(0.9);
       filter: saturate(0.88);
     }
 
