@@ -16,18 +16,20 @@ const { work } = Astro.props;
       loading="lazy"
       class="work-card__media work-card__image"
     />
-    <video
-      data-work-video
-      class="work-card__media work-card__video"
-      muted
-      loop
-      playsinline
-      preload="metadata"
-      poster={work.thumbnailSrc}
-      aria-hidden="true"
-    >
-      <source src={work.previewVideoSrc} type="video/mp4" />
-    </video>
+    {work.previewVideoSrc && (
+      <video
+        data-work-video
+        class="work-card__media work-card__video"
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster={work.thumbnailSrc}
+        aria-hidden="true"
+      >
+        <source src={work.previewVideoSrc} type="video/mp4" />
+      </video>
+    )}
   </div>
 
   <div class="space-y-2">

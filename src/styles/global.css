@@ -9,6 +9,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -425,7 +426,7 @@
 
   .work-card__image {
     @apply opacity-100;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.3s ease, transform 0.5s ease;
   }
 
   .work-card__video {
@@ -433,7 +434,7 @@
     transition: opacity 0.3s ease, transform 0.5s ease;
   }
 
-  .works-slide[data-position="active"] .work-card__image {
+  .works-slide[data-position="active"] .work-card__image:has(+ .work-card__video) {
     opacity: 0;
   }
 
@@ -479,8 +480,6 @@
   .works-stage {
     @apply relative overflow-visible;
     --works-stage-height: 30rem;
-    --works-slide-gap: clamp(1rem, 2vw, 1.5rem);
-    --works-side-scale: 0.94;
     min-height: var(--works-stage-height);
   }
 
@@ -505,68 +504,39 @@
     filter: saturate(1);
   }
 
-  .works-slide[data-position="before"] {
-    @apply z-[2] opacity-100;
-    transform: translate3d(calc(-100% - var(--works-slide-gap)), 0, 0) scale(var(--works-side-scale));
-    filter: saturate(0.88);
+  /* 非アクティブは非表示が基本。PC 幅では左に 2 枚重ねて見せる（下の @media） */
+  .works-slide[data-position="before"],
+  .works-slide[data-position="second-before"],
+  .works-slide[data-position="hidden"] {
+    @apply z-[1] opacity-0;
+    transform: translate3d(-160%, 0, 0) scale(0.9);
   }
 
   .works-slide[data-position="after"] {
-    @apply z-[2] opacity-100;
-    transform: translate3d(calc(100% + var(--works-slide-gap)), 0, 0) scale(var(--works-side-scale));
-    filter: saturate(0.88);
-  }
-
-  .works-slide[data-position="second-before"] {
-    z-index: 1;
-    opacity: 0.86;
-    transform: translate3d(calc(-148% - (var(--works-slide-gap) * 1.4)), 0, 0) scale(0.86);
-    filter: saturate(0.8);
-  }
-
-  .works-slide[data-position="far-before"] {
     @apply z-[1] opacity-0;
-    transform: translate3d(calc(-160% - var(--works-slide-gap)), 0, 0) scale(0.9);
-    filter: saturate(0.82);
-  }
-
-  .works-slide[data-position="far-after"] {
-    @apply z-[1] opacity-0;
-    transform: translate3d(calc(160% + var(--works-slide-gap)), 0, 0) scale(0.9);
-    filter: saturate(0.82);
-  }
-
-  .works-stage[data-peek-mode="left"] .works-slide[data-position="after"] {
-    @apply opacity-0;
-    transform: translate3d(calc(160% + var(--works-slide-gap)), 0, 0) scale(0.9);
-  }
-
-  @media (width >= 40rem) {
-    .works-slide[aria-hidden="true"] .work-card {
-      @apply hidden;
-    }
+    transform: translate3d(160%, 0, 0) scale(0.9);
   }
 
   @media (width >= 64rem) {
-    .works-stage {
-      --works-slide-gap: 0px;
-      --works-side-scale: 1;
+    .works-slide[data-position="before"] {
+      @apply z-[2] opacity-100;
+      transform: translate3d(-98.5%, 0, 0) scale(0.9);
+      filter: saturate(0.88);
     }
 
-    .works-slide[data-position="before"] {
-      transform: translate3d(calc(-112% - var(--works-slide-gap)), 0, 0) scale(1);
+    .works-slide[data-position="second-before"] {
+      opacity: 0.86;
+      transform: translate3d(-118%, 0, 0) scale(0.8);
+      filter: saturate(0.8);
+    }
+
+    /* 左へ動かすと外枠で見切れるため、second-before と同じ位置で消す */
+    .works-slide[data-position="hidden"] {
+      transform: translate3d(-118%, 0, 0) scale(0.8);
     }
 
     .works-slide[data-position="after"] {
-      transform: translate3d(calc(112% + var(--works-slide-gap)), 0, 0) scale(1);
-    }
-
-    .works-slide[data-position="far-before"] {
-      transform: translate3d(calc(-128% - var(--works-slide-gap)), 0, 0) scale(1);
-    }
-
-    .works-slide[data-position="far-after"] {
-      transform: translate3d(calc(128% + var(--works-slide-gap)), 0, 0) scale(1);
+      transform: translate3d(112%, 0, 0) scale(1);
     }
   }
 }

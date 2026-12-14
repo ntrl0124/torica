@@ -10,14 +10,13 @@ const { works } = Astro.props;
 ---
 
 <section id="works" class="works-section" data-works-section>
-  <div class="works-stage" data-works-stage data-peek-mode="single">
+  <div class="works-stage" data-works-stage>
     <div class="works-track">
       {works.map((work, index) => (
         <div
           class="works-slide"
           data-works-slide
-          data-position={index === 0 ? "active" : "after"}
-          data-distance={index}
+          data-position={index === 0 ? "active" : "hidden"}
           aria-hidden={index === 0 ? "false" : "true"}
         >
           <WorkCard work={work} />
@@ -53,14 +52,12 @@ const { works } = Astro.props;
     let activeIndex = 0;
     let isAnimating = false;
     let isLocked = false;
+    let hasSeenAll = slides.length === 1;
     let wheelAccumulator = 0;
     let touchStartY = null;
     let animationTimer = 0;
     let resizeObserver = null;
 
-    const DESKTOP_BREAKPOINT = 1024;
-    const RIGHT_PEEK_THRESHOLD = 48;
-    const WIDE_PEEK_THRESHOLD = 56;
     const WHEEL_THRESHOLD = 26;
     const TOUCH_THRESHOLD = 42;
     const ANIMATION_MS = 560;
@@ -76,29 +73,8 @@ const { works } = Astro.props;
       return 24;
     };
 
-    const getContentRect = () => {
-      const content = section.closest(".split-layout__content");
-      return content instanceof HTMLElement ? content.getBoundingClientRect() : section.getBoundingClientRect();
-    };
-
     const isNearPageBottom = () =>
       window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - PAGE_EDGE_EPSILON;
-
-    const syncPeekMode = () => {
-      if (window.innerWidth < DESKTOP_BREAKPOINT) {
-        stage.dataset.peekMode = "single";
-        return;
-      }
-
-      const contentRect = getContentRect();
-      const rightSpace = Math.max(0, window.innerWidth - contentRect.right);
-      if (rightSpace >= WIDE_PEEK_THRESHOLD) {
-        stage.dataset.peekMode = "wide";
-        return;
-      }
-
-      stage.dataset.peekMode = rightSpace >= RIGHT_PEEK_THRESHOLD ? "both" : "left";
-    };
 
     const syncStageHeight = () => {
       let tallest = 0;
@@ -116,56 +92,36 @@ const { works } = Astro.props;
       }
     };
 
+    // 並びは循環させる。左に 2 枚（before / second-before）、右に次の 1 枚（after・非表示）を置く
+    const getPosition = (offset) => {
+      if (offset === 0) {
+        return "active";
+      }
+
+      if (offset === 1) {
+        return "after";
+      }
+
+      if (offset === slides.length - 1) {
+        return "before";
+      }
+
+      return offset === slides.length - 2 ? "second-before" : "hidden";
+    };
+
     const syncSlideState = () => {
-      const peekMode = stage.dataset.peekMode ?? "single";
-
       slides.forEach((slide, index) => {
-        const delta = index - activeIndex;
-        let position = "far-after";
+        const offset = (index - activeIndex + slides.length) % slides.length;
+        const isActive = offset === 0;
 
-        if (peekMode === "single") {
-          position = delta === 0 ? "active" : delta < 0 ? "far-before" : "far-after";
-        } else if (peekMode === "left") {
-          if (delta === 0) {
-            position = "active";
-          } else if (delta === -1) {
-            position = "before";
-          } else {
-            position = delta < -1 ? "far-before" : "far-after";
-          }
-        } else if (peekMode === "wide") {
-          if (delta === 0) {
-            position = "active";
-          } else if (delta === -1) {
-            position = "before";
-          } else if (delta === -2) {
-            position = "second-before";
-          } else if (delta === 1) {
-            position = "after";
-          } else {
-            position = delta < -2 ? "far-before" : "far-after";
-          }
-        } else {
-          if (delta === 0) {
-            position = "active";
-          } else if (delta === -1) {
-            position = "before";
-          } else if (delta === 1) {
-            position = "after";
-          } else {
-            position = delta < -1 ? "far-before" : "far-after";
-          }
-        }
-
-        slide.dataset.position = position;
-        slide.dataset.distance = String(Math.abs(delta));
-        slide.setAttribute("aria-hidden", delta === 0 ? "false" : "true");
-        slide.inert = delta !== 0;
+        slide.dataset.position = getPosition(offset);
+        slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+        slide.inert = !isActive;
 
         const video = slide.querySelector("[data-work-video]");
 
         if (video instanceof HTMLVideoElement) {
-          if (delta === 0) {
+          if (isActive) {
             const playResult = video.play();
 
             if (playResult instanceof Promise) {
@@ -181,8 +137,9 @@ const { works } = Astro.props;
         }
       });
 
-      section.dataset.atStart = activeIndex === 0 ? "true" : "false";
-      section.dataset.atEnd = activeIndex === slides.length - 1 ? "true" : "false";
+      // ScrollPrompt 用。ループするので、一度でも最後まで見たら案内を終える
+      hasSeenAll = hasSeenAll || activeIndex === slides.length - 1;
+      section.dataset.atEnd = hasSeenAll ? "true" : "false";
     };
 
     const alignSection = () => {
@@ -213,7 +170,6 @@ const { works } = Astro.props;
       isLocked = false;
       document.body.classList.remove("is-works-locked");
       wheelAccumulator = 0;
-      touchStartY = null;
     };
 
     const isWithinLockZone = () => {
@@ -230,9 +186,10 @@ const { works } = Astro.props;
       return isNearPageBottom() && isVisibleNearBottom;
     };
 
+    // 下方向は無限ループ。上方向は先頭で止め、ページ上部へ戻れるようにする
     const canStep = (direction) => {
       if (direction > 0) {
-        return activeIndex < slides.length - 1;
+        return slides.length > 1;
       }
 
       if (direction < 0) {
@@ -242,26 +199,20 @@ const { works } = Astro.props;
       return false;
     };
 
-    const goTo = (nextIndex, direction) => {
+    const goTo = (nextIndex) => {
       if (isAnimating || nextIndex === activeIndex) {
         return;
       }
 
-      activeIndex = Math.max(0, Math.min(slides.length - 1, nextIndex));
+      activeIndex = (nextIndex + slides.length) % slides.length;
       syncSlideState();
       isAnimating = true;
       window.clearTimeout(animationTimer);
 
-      const shouldRelease =
-        (direction > 0 && activeIndex === slides.length - 1) ||
-        (direction < 0 && activeIndex === 0);
-
       animationTimer = window.setTimeout(() => {
         isAnimating = false;
-
-        if (shouldRelease) {
-          unlockBodyScroll();
-        }
+        // ループで終端がないため毎回解除し、キーボードやスクロールバーの操作を妨げない
+        unlockBodyScroll();
       }, ANIMATION_MS);
     };
 
@@ -291,7 +242,7 @@ const { works } = Astro.props;
       }
 
       wheelAccumulator = 0;
-      goTo(activeIndex + direction, direction);
+      goTo(activeIndex + direction);
       return true;
     };
 
@@ -351,7 +302,6 @@ const { works } = Astro.props;
     };
 
     const refreshLayout = () => {
-      syncPeekMode();
       syncStageHeight();
       syncSlideState();
 

@@ -5,7 +5,8 @@ export type Work = {
   tags: string[];
   href: string;
   thumbnailSrc: string;
-  previewVideoSrc: string;
+  /** 省略するとサムネイル画像だけを表示する */
+  previewVideoSrc?: string;
 };
 
 export const works: Work[] = [
@@ -17,6 +18,22 @@ export const works: Work[] = [
     href: "https://haisuke.torica.me/",
     thumbnailSrc: "/works/haisuke.png",
     previewVideoSrc: "/works/haisuke.mp4",
+  },
+  {
+    slug: "fukuyomi",
+    title: "ふくよみクローゼット",
+    summary: "その日の気温と着た服・着心地を残しておくと、同じくらいの気温の日に「あの日の服」を見せてくれるiPhoneアプリ。",
+    tags: ["#iPhoneApp", "#Flutter"],
+    href: "https://app.torica.me/fukuyomi/",
+    thumbnailSrc: "/works/fukuyomi.jpg",
+  },
+  {
+    slug: "tsuibami",
+    title: "ついばみルーティン",
+    summary: "その日の調子でレベルを選び、毎日の支度をひとつずつ順番に進めるiPhoneアプリ。",
+    tags: ["#iPhoneApp", "#Flutter"],
+    href: "https://app.torica.me/tsuibami/",
+    thumbnailSrc: "/works/tsuibami.jpg",
   },
   {
     slug: "moppyon-timer",
