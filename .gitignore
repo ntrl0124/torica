@@ -15,5 +15,5 @@ dist/
 # macOS
 .DS_Store
 
-# old portfolio
-public/old_portfolio/
+# old portfolio (グローバルのgitignoreでの除外を打ち消し、デプロイ対象に含める)
+!public/old_portfolio/
