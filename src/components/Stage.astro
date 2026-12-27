@@ -10,6 +10,63 @@ import Avatar from "./Avatar.astro";
   <Avatar />
 </div>
 
+<script>
+  import { onSelection, type WorkSelection } from "../lib/work-selection";
+
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const image = document.querySelector<HTMLImageElement>("[data-stage-image]");
+  const video = document.querySelector<HTMLVideoElement>("[data-stage-video]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 1023px)");
+
+  if (stage && image && video) {
+    let current: WorkSelection | null = null;
+
+    const stopVideo = () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.hidden = true;
+    };
+
+    const showImage = (selection: WorkSelection) => {
+      stopVideo();
+      image.src = selection.imageSrc;
+      image.hidden = false;
+      stage.dataset.media = "landscape";
+    };
+
+    const showVideo = (selection: WorkSelection, src: string) => {
+      image.hidden = true;
+      video.hidden = false;
+      video.src = src;
+      stage.dataset.media = selection.orientation;
+      video.play().catch((error: DOMException) => {
+        // 別の作品へ移ったときの中断は、失敗ではない
+        if (error.name !== "AbortError" && current === selection) showImage(selection);
+      });
+    };
+
+    onSelection((selection) => {
+      current = selection;
+      if (!selection) {
+        stopVideo();
+        delete stage.dataset.media;
+        stage.style.removeProperty("--stage-color");
+        return;
+      }
+      stage.style.setProperty("--stage-color", selection.color);
+      if (!narrow.matches) {
+        stage
+          .closest("[data-scroll-pane]")
+          ?.scrollTo({ top: 0, behavior: reduced.matches ? "auto" : "smooth" });
+      }
+      if (selection.videoSrc && !reduced.matches) showVideo(selection, selection.videoSrc);
+      else showImage(selection);
+    });
+  }
+</script>
+
 <style>
   .stage {
     position: sticky;

@@ -50,6 +50,59 @@ const { works } = Astro.props;
   }
 </ul>
 
+<script>
+  import { announceSelection } from "../lib/work-selection";
+
+  const list = document.querySelector<HTMLElement>("[data-works-list]");
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-work-row]")];
+  const narrow = matchMedia("(max-width: 1023px)");
+  let current: HTMLElement | null = null;
+
+  function select(row: HTMLElement | null) {
+    if (row === current) return;
+    current?.classList.remove("is-selected");
+    row?.classList.add("is-selected");
+    current = row;
+    announceSelection(
+      row && {
+        color: row.dataset.color ?? "",
+        imageSrc: row.dataset.image ?? "",
+        videoSrc: row.dataset.video ?? null,
+        orientation: row.dataset.orientation === "portrait" ? "portrait" : "landscape",
+      },
+    );
+  }
+
+  /** スマホでは、ステージのすぐ下に来た行を選ぶ */
+  function selectByScroll() {
+    if (!narrow.matches || !stage) return;
+    const line = stage.getBoundingClientRect().bottom + 46;
+    const row = rows.find((item) => {
+      const box = item.getBoundingClientRect();
+      return box.top <= line && box.bottom > line;
+    });
+    select(window.scrollY < 24 ? null : (row ?? null));
+  }
+
+  for (const row of rows) {
+    row.addEventListener("mouseenter", () => {
+      if (!narrow.matches) select(row);
+    });
+    row.addEventListener("focusin", () => {
+      if (!narrow.matches) select(row);
+    });
+  }
+  list?.addEventListener("mouseleave", () => {
+    if (!narrow.matches) select(null);
+  });
+  list?.addEventListener("focusout", (event) => {
+    if (!narrow.matches && !list.contains(event.relatedTarget as Node | null)) select(null);
+  });
+  narrow.addEventListener("change", () => select(null));
+  window.addEventListener("scroll", selectByScroll, { passive: true });
+</script>
+
 <style>
   .work {
     position: relative;
