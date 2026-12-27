@@ -38,10 +38,16 @@ const { likes } = Astro.props;
   if (root) {
     let opener: HTMLElement | null = null;
 
+    /** 説明を開いている間は、後ろに隠れたイラストを選べないようにする */
+    const setTilesInert = (inert: boolean) => {
+      for (const tile of root.querySelectorAll<HTMLElement>("[data-like]")) tile.inert = inert;
+    };
+
     const close = () => {
       const detail = root.querySelector<HTMLElement>("[data-like-detail]:not([hidden])");
       if (!detail) return;
       detail.hidden = true;
+      setTilesInert(false);
       opener?.focus();
     };
 
@@ -56,6 +62,7 @@ const { likes } = Astro.props;
       if (!detail) return;
       opener = button;
       detail.hidden = false;
+      setTilesInert(true);
       detail.querySelector<HTMLElement>("[data-like-close]")?.focus();
     });
 
