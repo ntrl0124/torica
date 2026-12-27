@@ -1,56 +1,157 @@
+export type Genre = "app" | "web" | "words" | "video";
+
+export type WorkVideo = {
+  src: string;
+  orientation: "portrait" | "landscape";
+};
+
+export type WorkExtraLink = {
+  label: string;
+  href: string;
+  /** false の間は、開発サーバーでだけ表示する */
+  published: boolean;
+};
+
 export type Work = {
   slug: string;
   title: string;
+  genres: Genre[];
+  kind: string;
   summary: string;
-  tags: string[];
+  /** 選ばれたときの背景色 */
+  color: string;
+  /** 背景色の上の文字。light は白、dark は黒 */
+  textColor: "light" | "dark";
+  imageSrc: string;
+  /** 紹介ムービー。キャプチャより優先して流す */
+  movie?: WorkVideo;
+  /** 画面のキャプチャ。紹介ムービーがないときに流す */
+  capture?: WorkVideo;
   href: string;
-  thumbnailSrc: string;
-  /** 省略するとサムネイル画像だけを表示する */
-  previewVideoSrc?: string;
+  /** false の間は、開発サーバーでだけ表示する */
+  published: boolean;
+  extraLink?: WorkExtraLink;
 };
 
+/** 書いた順に表示する */
 export const works: Work[] = [
   {
     slug: "haisuke",
     title: "はいすけ",
-    summary: "配信者お助けツール。配信スケジュール画像をブラウザで簡単に作成。",
-    tags: ["#WebTool", "#Web", "#React", "#v0"],
+    genres: ["web"],
+    kind: "Webツール",
+    summary: "配信スケジュールの画像をブラウザで作成",
+    color: "#5C5F97",
+    textColor: "light",
+    imageSrc: "/works/haisuke.png",
+    movie: { src: "/works/haisuke-movie.mp4", orientation: "portrait" },
+    capture: { src: "/works/haisuke.mp4", orientation: "landscape" },
     href: "https://haisuke.torica.me/",
-    thumbnailSrc: "/works/haisuke.png",
-    previewVideoSrc: "/works/haisuke.mp4",
+    published: true,
   },
   {
     slug: "fukuyomi",
     title: "ふくよみクローゼット",
-    summary: "その日の気温と着た服・着心地を残しておくと、同じくらいの気温の日に「あの日の服」を見せてくれるiPhoneアプリ。",
-    tags: ["#iPhoneApp", "#Flutter"],
+    genres: ["app"],
+    kind: "iPhoneアプリ",
+    summary: "あの日と同じ気温の服がわかる記録アプリ",
+    color: "#1876A8",
+    textColor: "light",
+    imageSrc: "/works/fukuyomi.jpg",
+    movie: { src: "/works/fukuyomi-movie.mp4", orientation: "portrait" },
     href: "https://app.torica.me/fukuyomi/",
-    thumbnailSrc: "/works/fukuyomi.jpg",
+    published: true,
   },
   {
     slug: "tsuibami",
     title: "ついばみルーティン",
-    summary: "その日の調子でレベルを選び、毎日の支度をひとつずつ順番に進めるiPhoneアプリ。",
-    tags: ["#iPhoneApp", "#Flutter"],
+    genres: ["app"],
+    kind: "iPhoneアプリ",
+    summary: "調子に合わせて、毎日の支度をひとつずつ",
+    color: "#4F7A4A",
+    textColor: "light",
+    imageSrc: "/works/tsuibami.jpg",
+    movie: { src: "/works/tsuibami-movie.mp4", orientation: "portrait" },
     href: "https://app.torica.me/tsuibami/",
-    thumbnailSrc: "/works/tsuibami.jpg",
+    published: true,
+  },
+  {
+    slug: "rokumeirock",
+    title: "ロクメイロック",
+    genres: ["words", "video"],
+    kind: "作詞・MV制作",
+    summary: "池崎エリィ",
+    color: "#F6CF2E",
+    textColor: "dark",
+    imageSrc: "/works/rokumeirock.jpg",
+    href: "https://www.youtube.com/watch?v=AGIX0W1o6y4",
+    published: true,
+  },
+  {
+    slug: "voyager",
+    title: "Voyager",
+    genres: ["words"],
+    kind: "作詞",
+    summary: "ヴォイド レウァール",
+    color: "#0E6F73",
+    textColor: "light",
+    imageSrc: "https://i.ytimg.com/vi/F05YN-Urjk4/hqdefault.jpg",
+    href: "https://www.youtube.com/watch?v=F05YN-Urjk4",
+    published: false,
+  },
+  {
+    slug: "umi-to-yutori-to",
+    title: "うみとゆとりと",
+    genres: ["words"],
+    kind: "作詞",
+    summary: "碧海ゆとり",
+    color: "#45CBDD",
+    textColor: "dark",
+    imageSrc: "https://i.ytimg.com/vi/1XzOGYO4LwA/hqdefault.jpg",
+    href: "https://www.youtube.com/watch?v=1XzOGYO4LwA",
+    published: false,
+    extraLink: {
+      label: "ファンムービー（作字）",
+      href: "https://www.youtube.com/watch?v=2KhFIs2i5C4",
+      published: false,
+    },
   },
   {
     slug: "moppyon-timer",
     title: "もっぴょんタイマー",
-    summary: "自分の使い方にあわせたポモドーロタイマーが欲しくて自作。オーバーレイで作業を強制中断＆愛鳥もなかの可愛い鳴き声でお知らせ。",
-    tags: ["#DesktopApplication", "#Electron", "#Codex"],
+    genres: ["app"],
+    kind: "PCアプリ",
+    summary: "もなかの鳴き声で休憩を知らせるタイマー",
+    color: "#B93263",
+    textColor: "light",
+    imageSrc: "/works/moppyon.png",
+    capture: { src: "/works/moppyon.mp4", orientation: "landscape" },
     href: "https://moppyon-timer.torica.me/",
-    thumbnailSrc: "/works/moppyon.png",
-    previewVideoSrc: "/works/moppyon.mp4",
+    published: true,
+  },
+  {
+    slug: "twipip",
+    title: "TwiPiP",
+    genres: ["web"],
+    kind: "ブラウザ拡張",
+    summary: "Twitchの配信を小窓で",
+    color: "#7A3BEB",
+    textColor: "light",
+    imageSrc: "/works/twipip.png",
+    href: "https://chromewebstore.google.com/detail/twipip/ajpfniobijokjiehohenlfanjcnklbjp",
+    published: true,
   },
   {
     slug: "portfolio-2022-2023",
     title: "ポートフォリオ 2022-2023",
-    summary: "過去のポートフォリオサイト。",
-    tags: ["#Web", "#JavaScript"],
+    genres: ["web"],
+    kind: "Webサイト",
+    summary: "ひとつ前のポートフォリオ",
+    color: "#2F4A8A",
+    textColor: "light",
+    imageSrc: "/works/old.png",
+    capture: { src: "/works/old.mp4", orientation: "landscape" },
     href: "/old_portfolio/index.html",
-    thumbnailSrc: "/works/old.png",
-    previewVideoSrc: "/works/old.mp4",
+    published: true,
   },
 ];

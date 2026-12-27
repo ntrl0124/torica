@@ -8,6 +8,8 @@
     "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "test:build": "node --test \"tests/build/*.test.ts\"",
     "astro": "astro"
   },
   "dependencies": {
