@@ -70,7 +70,13 @@ const { likes } = Astro.props;
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
+  }
+  /* 上の「＋」のボタンと線の位置が揃うよう、同じくマスの内側に線を引く */
+  .likes > :nth-child(-n + 6):not(:nth-child(3n)) {
+    border-right: 2px solid var(--navy);
+  }
+  .likes > :nth-child(-n + 3) {
+    border-bottom: 2px solid var(--navy);
   }
   .likes__heading {
     display: grid;
@@ -147,5 +153,13 @@ const { likes } = Astro.props;
     color: #fff;
     font-size: 12px;
     font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    /* 「＋」のボタンの列をそのまま使う */
+    .likes {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
   }
 </style>
