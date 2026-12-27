@@ -1,0 +1,162 @@
+---
+interface Props {
+  copy: string;
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="opening" data-opening aria-hidden="true">
+  <img data-opening-bird src="/avatar/buncho.webp" alt="" width="599" height="640" />
+  <p data-opening-copy>{copy}</p>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const opening = document.querySelector<HTMLElement>("[data-opening]");
+  const bird = document.querySelector<HTMLImageElement>("[data-opening-bird]");
+  const copy = document.querySelector<HTMLElement>("[data-opening-copy]");
+  const stage = document.querySelector<HTMLElement>("[data-stage]");
+  const avatar = document.querySelector<HTMLElement>("[data-avatar-idle]");
+
+  // アバターの画像の中で、抱えられた文鳥がいる位置と大きさ（画像の幅・高さに対する割合）
+  const HELD = { x: 0.42, y: 0.33, height: 0.24 };
+
+  if (root.classList.contains("is-opening") && opening && bird && copy && stage && avatar) {
+    let state: "bouncing" | "landing" | "done" = "bouncing";
+
+    const finish = () => {
+      state = "done";
+      root.classList.remove("is-opening");
+      window.removeEventListener("keydown", skip);
+    };
+
+    const land = async () => {
+      if (state !== "bouncing") return;
+      state = "landing";
+      bird.getAnimations().forEach((animation) => animation.cancel());
+
+      const from = bird.getBoundingClientRect();
+      const body = avatar.getBoundingClientRect();
+      const frame = stage.getBoundingClientRect();
+      const dx = body.left + body.width * HELD.x - (from.left + from.width / 2);
+      const dy = body.top + body.height * HELD.y - (from.top + from.height / 2);
+      const scale = (body.height * HELD.height) / from.height;
+      const timing: KeyframeAnimationOptions = { duration: 560, fill: "forwards" };
+
+      bird.style.transformOrigin = "50% 50%";
+      bird.animate(
+        [
+          { transform: "none", easing: "cubic-bezier(.2,.7,.4,1)" },
+          {
+            transform: `translate(${dx * 0.5}px, ${Math.min(dy, 0) - 90}px) scale(${(1 + scale) / 2})`,
+            easing: "cubic-bezier(.6,0,.8,.4)",
+          },
+          { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+        ],
+        timing,
+      );
+      copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+      document.querySelectorAll("[data-work-row]").forEach((row, index) => {
+        row.animate(
+          [
+            { transform: "translateX(-60px)", opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          {
+            duration: 420,
+            delay: 180 + index * 45,
+            easing: "cubic-bezier(.2,.8,.2,1)",
+            fill: "backwards",
+          },
+        );
+      });
+
+      const inset = [
+        frame.top,
+        window.innerWidth - frame.right,
+        window.innerHeight - frame.bottom,
+        frame.left,
+      ].map((value) => `${Math.max(0, value)}px`);
+      await opening.animate(
+        [{ clipPath: "inset(0)" }, { clipPath: `inset(${inset.join(" ")})` }],
+        { ...timing, easing: "cubic-bezier(.7,0,.15,1)" },
+      ).finished;
+      await opening.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: "forwards" })
+        .finished;
+      finish();
+    };
+
+    // 1回目で飛ばし、着地の途中でもう一度押すとすぐに終える
+    const skip = () => {
+      if (state === "bouncing") void land();
+      else if (state === "landing") finish();
+    };
+
+    const bounce = async () => {
+      await bird.decode().catch(() => {});
+      if (state !== "bouncing") return;
+      const rise = "cubic-bezier(.2,.7,.4,1)";
+      const fall = "cubic-bezier(.6,0,.8,.4)";
+      const hop = (offset: number, height: number): Keyframe[] => [
+        { offset, transform: "scale(1.16,.82)", easing: rise },
+        { offset: offset + 0.15, transform: `translateY(-${height}%) scale(.94,1.07)`, easing: fall },
+      ];
+      try {
+        await bird.animate(
+          [
+            { offset: 0, transform: "translateY(-160%) scale(.94,1.07)", easing: fall },
+            ...hop(0.2, 42),
+            ...hop(0.5, 24),
+            { offset: 0.8, transform: "scale(1.1,.9)", easing: rise },
+            { offset: 0.9, transform: "scale(.97,1.03)" },
+            { offset: 1, transform: "none" },
+          ],
+          { duration: 1300, fill: "both" },
+        ).finished;
+        await land();
+      } catch {
+        // 途中で飛ばされたとき。着地は skip から始まっている
+      }
+    };
+
+    opening.addEventListener("click", skip);
+    window.addEventListener("keydown", skip);
+    void bounce();
+  }
+</script>
+
+<style>
+  .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    overflow: hidden;
+    background: var(--red);
+    cursor: pointer;
+  }
+  :global(html.is-opening) .opening {
+    display: block;
+  }
+  img {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: min(42vw, 280px);
+    height: auto;
+    max-width: none;
+    translate: -50% -50%;
+    transform-origin: 50% 100%;
+  }
+  p {
+    position: absolute;
+    top: calc(46% + min(24vw, 160px) + 28px);
+    right: 0;
+    left: 0;
+    color: #fff;
+    font-size: clamp(22px, 3vw, 38px);
+    font-weight: 800;
+    text-align: center;
+  }
+</style>
