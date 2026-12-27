@@ -84,6 +84,7 @@ export const works: Work[] = [
     color: "#F6CF2E",
     textColor: "dark",
     imageSrc: "/works/rokumeirock.jpg",
+    movie: { src: "/works/rokumeirock-movie.mp4", orientation: "landscape" },
     href: "https://www.youtube.com/watch?v=AGIX0W1o6y4",
     published: true,
   },
