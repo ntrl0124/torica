@@ -135,9 +135,7 @@ const { works } = Astro.props;
     grid-template-columns: clamp(130px, 13vw, 200px) minmax(0, 1fr) auto;
     align-items: center;
     border-bottom: 2px solid var(--ink);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
+    /* 色はフェードさせない。行を移るたびに薄い色が挟まり、ちらついて見えるため */
   }
   .work__icons {
     display: flex;
