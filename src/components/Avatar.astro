@@ -29,6 +29,10 @@ const poses = [
     transform: translateX(-50%);
     transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  /* 待機の画像は、鳥と腕の分だけ体が左に寄っている。体を中央に合わせる */
+  .avatar--idle {
+    transform: translateX(-39%);
+  }
   .avatar--present,
   :global([data-media]) .avatar--idle {
     visibility: hidden;
