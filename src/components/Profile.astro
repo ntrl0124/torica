@@ -67,7 +67,7 @@ const likesIndex = profile.sections.length;
     <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
       <i aria-hidden="true">＋</i>LIKES
     </button>
-    <div class="panel" id={`more-${likesIndex}`}>
+    <div class="panel panel--flush" id={`more-${likesIndex}`}>
       <LikesPanel likes={likes} />
     </div>
   </div>
@@ -233,6 +233,9 @@ const likesIndex = profile.sections.length;
     order: 2;
     padding: 18px 28px 20px;
     border-bottom: 2px solid #fff;
+  }
+  .panel.panel--flush {
+    padding: 0;
   }
   /* JavaScriptが動かないときは、最初から開いておく */
   :global(html.js) .panel:not(.is-open) {

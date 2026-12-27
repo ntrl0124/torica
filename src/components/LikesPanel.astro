@@ -70,7 +70,7 @@ const { likes } = Astro.props;
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
+    gap: 2px;
   }
   .likes__heading {
     display: grid;
@@ -89,7 +89,6 @@ const { likes } = Astro.props;
     aspect-ratio: 1;
     overflow: hidden;
     background: #fff;
-    border-radius: 6px;
   }
   [data-like] img {
     position: absolute;
@@ -118,7 +117,6 @@ const { likes } = Astro.props;
     gap: 22px;
     padding: 24px;
     background: var(--mist);
-    border-radius: 6px;
     color: var(--ink);
   }
   .detail[hidden] {

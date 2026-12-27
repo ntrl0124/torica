@@ -111,7 +111,7 @@ export const works: Work[] = [
     href: "https://www.youtube.com/watch?v=2KhFIs2i5C4",
     published: false,
     extraLink: {
-      label: "本家を聴く",
+      label: "オリジナル版",
       href: "https://www.youtube.com/watch?v=1XzOGYO4LwA",
       published: false,
     },
