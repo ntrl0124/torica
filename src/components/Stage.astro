@@ -3,10 +3,13 @@ import Avatar from "./Avatar.astro";
 ---
 
 <div class="stage" data-stage>
-  <div class="media" aria-hidden="true">
-    <img data-stage-image alt="" hidden />
-    <video data-stage-video muted loop playsinline preload="none" tabindex="-1" hidden></video>
-  </div>
+  <div data-stage-cards aria-hidden="true"></div>
+  <template data-stage-card>
+    <div class="card">
+      <img alt="" />
+      <video muted loop playsinline preload="none" tabindex="-1"></video>
+    </div>
+  </template>
   <Avatar />
 </div>
 
@@ -14,53 +17,100 @@ import Avatar from "./Avatar.astro";
   import { onSelection, type WorkSelection } from "../lib/work-selection";
 
   const stage = document.querySelector<HTMLElement>("[data-stage]");
-  const image = document.querySelector<HTMLImageElement>("[data-stage-image]");
-  const video = document.querySelector<HTMLVideoElement>("[data-stage-video]");
+  const cards = document.querySelector<HTMLElement>("[data-stage-cards]");
+  const template = document.querySelector<HTMLTemplateElement>("[data-stage-card]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const narrow = matchMedia("(max-width: 1023px)");
 
-  if (stage && image && video) {
-    let current: WorkSelection | null = null;
+  /** 切り替えにかける時間。CSSの transition と揃える */
+  const FADE = 200;
+  /** 次の準備がこれより遅れたら、前の作品の画像は先に消す */
+  const PATIENCE = 400;
 
-    const stopVideo = () => {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.hidden = true;
+  if (stage && cards && template) {
+    let current: WorkSelection | null = null;
+    let shown: HTMLElement | null = null;
+
+    const discard = (card: HTMLElement) => {
+      const video = card.querySelector("video");
+      if (video) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      }
+      card.remove();
     };
 
-    // 読み込みが終わる前に見せると、枠の白い下地がちらつく。準備ができてから見せる
-    const reveal = (selection: WorkSelection) => {
-      if (current === selection) stage.dataset.ready = "";
+    const fadeOut = (card: HTMLElement) => {
+      card.classList.remove("is-shown");
+      setTimeout(() => discard(card), FADE);
+    };
+
+    /** 準備ができたカードを、前のカードに重ねて見せる。背景だけの瞬間を作らない */
+    const reveal = (card: HTMLElement, selection: WorkSelection) => {
+      if (current !== selection) {
+        discard(card);
+        return;
+      }
+      const previous = shown;
+      shown = card;
+      const sameShape = previous?.dataset.media === card.dataset.media;
+      // 同じ形なら、動かさずにその場で重ねる
+      card.classList.toggle("is-entering", !sameShape);
+      card.getBoundingClientRect();
+      card.classList.add("is-shown");
+      if (!previous) return;
+      if (sameShape) setTimeout(() => discard(previous), FADE);
+      else fadeOut(previous);
+    };
+
+    const createCard = (media: WorkSelection["orientation"], keep: "img" | "video") => {
+      const card = (template.content.cloneNode(true) as DocumentFragment)
+        .firstElementChild as HTMLElement;
+      card.querySelector(keep === "img" ? "video" : "img")?.remove();
+      card.dataset.media = media;
+      stage.dataset.media = media;
+      cards.append(card);
+      return card;
     };
 
     const showImage = (selection: WorkSelection) => {
-      stopVideo();
+      const card = createCard("landscape", "img");
+      const image = card.querySelector("img")!;
       image.src = selection.imageSrc;
-      image.hidden = false;
-      stage.dataset.media = "landscape";
       image.decode().then(
-        () => reveal(selection),
-        () => {}, // 画像も読めないときは、枠を出さない
+        () => reveal(card, selection),
+        () => discard(card), // 画像も読めないときは、枠を出さない
       );
     };
 
     const showVideo = (selection: WorkSelection, src: string) => {
-      image.hidden = true;
-      video.hidden = false;
+      const card = createCard(selection.orientation, "video");
+      const video = card.querySelector("video")!;
+      video.muted = true;
       video.src = src;
-      stage.dataset.media = selection.orientation;
-      video.play().then(() => reveal(selection)).catch((error: DOMException) => {
-        // 別の作品へ移ったときの中断は、失敗ではない
-        if (error.name !== "AbortError" && current === selection) showImage(selection);
-      });
+      video.play().then(
+        () => reveal(card, selection),
+        () => {
+          discard(card);
+          if (current === selection) showImage(selection);
+        },
+      );
     };
 
     onSelection((selection) => {
       current = selection;
-      delete stage.dataset.ready;
+      const previous = shown;
+      if (previous) {
+        const release = () => {
+          if (shown !== previous) return;
+          shown = null;
+          fadeOut(previous);
+        };
+        if (selection) setTimeout(() => current === selection && release(), PATIENCE);
+        else release();
+      }
       if (!selection) {
-        stopVideo();
         delete stage.dataset.media;
         stage.style.removeProperty("--stage-color");
         return;
@@ -88,12 +138,20 @@ import Avatar from "./Avatar.astro";
     border-bottom: 2px solid var(--ink);
     transition: background-color 0.2s;
   }
-  .media {
+  .card {
     position: absolute;
     opacity: 0;
+    transition:
+      opacity 0.2s,
+      transform 0.3s;
+  }
+  .card.is-entering:not(.is-shown) {
     transform: translateY(-16px);
   }
-  .media > * {
+  .card.is-shown {
+    opacity: 1;
+  }
+  .card > * {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -101,18 +159,7 @@ import Avatar from "./Avatar.astro";
     border: 2px solid var(--ink);
     border-radius: 10px;
   }
-  .media > [hidden] {
-    display: none;
-  }
-  /* 隠すときはすぐに消し、見せるときだけふわっと出す */
-  .stage[data-ready] .media {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.18s,
-      transform 0.3s;
-  }
-  .stage[data-media="landscape"] .media {
+  .card[data-media="landscape"] {
     top: 5%;
     right: 5%;
     left: 5%;
@@ -120,7 +167,7 @@ import Avatar from "./Avatar.astro";
     margin: auto;
     aspect-ratio: 16 / 9;
   }
-  .stage[data-media="portrait"] .media {
+  .card[data-media="portrait"] {
     top: 7%;
     right: 5%;
     height: 80%;
@@ -135,7 +182,7 @@ import Avatar from "./Avatar.astro";
       height: 36vh;
       min-height: 250px;
     }
-    .stage[data-media="landscape"] .media {
+    .card[data-media="landscape"] {
       top: 0;
       right: auto;
       bottom: 0;
@@ -145,7 +192,7 @@ import Avatar from "./Avatar.astro";
       max-height: 90%;
       margin: auto 0;
     }
-    .stage[data-media="portrait"] .media {
+    .card[data-media="portrait"] {
       top: 6%;
       right: auto;
       left: 12%;
