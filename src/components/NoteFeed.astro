@@ -1,5 +1,6 @@
 ---
 import type { NoteEntry } from "../lib/note-feed";
+import UiIcon from "./UiIcon.astro";
 
 interface Props {
   entries: NoteEntry[];
@@ -11,7 +12,7 @@ const { entries } = Astro.props;
 {
   entries.length > 0 && (
     <section class="note" aria-labelledby="note-heading">
-      <h2 id="note-heading">note</h2>
+      <h2 id="note-heading"><UiIcon name="note" size={24} />note</h2>
       <ul>
         {entries.map((entry) => (
           <li>
@@ -33,8 +34,10 @@ const { entries } = Astro.props;
     border-bottom: 2px solid var(--ink);
   }
   h2 {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     border-right: 2px solid var(--ink);
     font-size: 24px;
     font-weight: 900;

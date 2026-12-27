@@ -95,7 +95,7 @@ export const works: Work[] = [
     summary: "ヴォイド レウァール",
     color: "#0E6F73",
     textColor: "light",
-    imageSrc: "https://i.ytimg.com/vi/F05YN-Urjk4/hqdefault.jpg",
+    imageSrc: "https://i.ytimg.com/vi/F05YN-Urjk4/maxresdefault.jpg",
     href: "https://www.youtube.com/watch?v=F05YN-Urjk4",
     published: false,
   },
@@ -107,7 +107,7 @@ export const works: Work[] = [
     summary: "碧海ゆとり ／ ムービー：ひさこし布陣",
     color: "#45CBDD",
     textColor: "dark",
-    imageSrc: "https://i.ytimg.com/vi/2KhFIs2i5C4/hqdefault.jpg",
+    imageSrc: "https://i.ytimg.com/vi/2KhFIs2i5C4/maxresdefault.jpg",
     href: "https://www.youtube.com/watch?v=2KhFIs2i5C4",
     published: false,
     extraLink: {

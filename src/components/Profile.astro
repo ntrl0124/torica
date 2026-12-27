@@ -3,6 +3,7 @@ import type { LikeItem } from "../data/likes";
 import type { LinkItem } from "../data/links";
 import type { ProfileData } from "../data/profile";
 import LikesPanel from "./LikesPanel.astro";
+import UiIcon from "./UiIcon.astro";
 
 interface Props {
   profile: ProfileData;
@@ -40,10 +41,10 @@ const likesIndex = profile.sections.length;
 
   <div class="actions">
     <a class="action action--contact" href={contactHref || undefined} target="_blank" rel="noopener noreferrer">
-      お問い合わせ
+      <UiIcon name="mail" size={22} />お問い合わせ
     </a>
     <a class="action action--support" href={supportHref} target="_blank" rel="noopener noreferrer">
-      ひとくち応援<small>OFUSE</small>
+      <UiIcon name="ofuse" size={22} />ひとくち応援<small>OFUSE</small>
     </a>
   </div>
 
@@ -51,7 +52,7 @@ const likesIndex = profile.sections.length;
     {
       profile.sections.map((section, index) => (
         <>
-          <button type="button" aria-expanded="false" aria-controls={`more-${index}`}>
+          <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${index}`}>
             <i aria-hidden="true">＋</i>
             {section.title}
           </button>
@@ -63,7 +64,7 @@ const likesIndex = profile.sections.length;
         </>
       ))
     }
-    <button type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
+    <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
       <i aria-hidden="true">＋</i>LIKES
     </button>
     <div class="panel" id={`more-${likesIndex}`}>
@@ -175,16 +176,16 @@ const likesIndex = profile.sections.length;
     outline-offset: -5px;
   }
   .action--contact {
-    background: #fff;
-    color: var(--ink);
+    background: var(--ink);
+    color: #fff;
   }
   .action--support {
     background: var(--red);
     color: #fff;
   }
   .action:hover {
-    background: var(--ink);
-    color: #fff;
+    background: #fff;
+    color: var(--ink);
   }
   .action small {
     font-size: 11px;
@@ -192,18 +193,27 @@ const likesIndex = profile.sections.length;
   .more {
     display: grid;
     grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
-    margin-top: 12px;
+    margin: 0 -28px;
   }
   .more > button {
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 5px;
     order: 1;
-    min-height: 44px;
-    font-size: 13px;
+    min-height: 50px;
+    padding: 0 8px;
+    border-bottom: 2px solid #fff;
+    font-size: clamp(12px, 0.95vw, 14px);
     font-weight: 900;
+    white-space: nowrap;
     transition: color 0.15s;
+  }
+  .more > button:not(:last-of-type) {
+    border-right: 2px solid #fff;
+  }
+  .more > button:focus-visible {
+    outline-offset: -5px;
   }
   .more > button:hover,
   .more > button[aria-expanded="true"] {
@@ -221,7 +231,8 @@ const likesIndex = profile.sections.length;
   .panel {
     grid-column: 1 / -1;
     order: 2;
-    padding: 10px 0 14px;
+    padding: 18px 28px 20px;
+    border-bottom: 2px solid #fff;
   }
   /* JavaScriptが動かないときは、最初から開いておく */
   :global(html.js) .panel:not(.is-open) {
@@ -253,16 +264,22 @@ const likesIndex = profile.sections.length;
     .more {
       display: flex;
       flex-direction: column;
-      margin-top: 18px;
+      margin: 0 -18px;
     }
-    .more > button {
+    .more > button.more__button {
       flex-direction: row-reverse;
       justify-content: space-between;
+      min-height: 54px;
+      padding: 0 18px;
+      border-right: 0;
       font-size: 15px;
     }
     .more > button,
     .panel {
       order: 0;
+    }
+    .panel {
+      padding: 18px;
     }
   }
 </style>
