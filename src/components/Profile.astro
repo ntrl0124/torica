@@ -49,6 +49,12 @@ const likesIndex = profile.sections.length;
   </div>
 
   <div class="more" data-more>
+    <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
+      <i aria-hidden="true">＋</i>LIKES
+    </button>
+    <div class="panel panel--flush" id={`more-${likesIndex}`}>
+      <LikesPanel likes={likes} />
+    </div>
     {
       profile.sections.map((section, index) => (
         <>
@@ -64,12 +70,6 @@ const likesIndex = profile.sections.length;
         </>
       ))
     }
-    <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
-      <i aria-hidden="true">＋</i>LIKES
-    </button>
-    <div class="panel panel--flush" id={`more-${likesIndex}`}>
-      <LikesPanel likes={likes} />
-    </div>
   </div>
 
   <p class="copyright"><small>&copy; 2026 TORICA／INISHI</small></p>
