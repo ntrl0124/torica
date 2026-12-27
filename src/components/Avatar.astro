@@ -1,14 +1,17 @@
 ---
 const poses = [
-  { name: "idle", alt: "文鳥を抱えたトリカのアバター" },
-  { name: "present", alt: "" },
+  { name: "idle", alt: "文鳥を抱えたトリカのアバター", still: "idle-still" },
+  // 横長の画像やムービーを紹介するとき
+  { name: "present", alt: "", still: "present-still" },
+  // 縦長のショート動画を紹介するとき
+  { name: "point", alt: "", still: "point" },
 ];
 ---
 
 {
-  poses.map(({ name, alt }) => (
+  poses.map(({ name, alt, still }) => (
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset={`/avatar/${name}-still.webp`} />
+      <source media="(prefers-reduced-motion: reduce)" srcset={`/avatar/${still}.webp`} />
       <img
         class={`avatar avatar--${name}`}
         src={`/avatar/${name}.webp`}
@@ -34,11 +37,23 @@ const poses = [
     transform: translateX(-39%);
   }
   .avatar--present,
+  .avatar--point,
   :global([data-media]) .avatar--idle {
     visibility: hidden;
   }
-  :global([data-media]) .avatar--present {
+  :global([data-media="landscape"]) .avatar--present,
+  :global([data-media="portrait"]) .avatar--point {
     visibility: visible;
+  }
+  /* 1枚絵なので、呼吸するくらいの動きを足す */
+  .avatar--point {
+    transform-origin: 50% 100%;
+    animation: breathe 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      scale: 1 1.012;
+    }
   }
   :global([data-media="landscape"]) .avatar {
     transform: translate(-50%, 40%);
