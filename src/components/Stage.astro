@@ -159,6 +159,10 @@ import Avatar from "./Avatar.astro";
     border: 2px solid var(--ink);
     border-radius: 10px;
   }
+  /* 動画の端にできる1px未満のすき間から、白い背景がのぞかないようにする */
+  .card > video {
+    background: var(--ink);
+  }
   .card[data-media="landscape"] {
     top: 5%;
     right: 5%;
