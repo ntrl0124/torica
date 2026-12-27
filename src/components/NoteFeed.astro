@@ -1,0 +1,62 @@
+---
+import type { NoteEntry } from "../lib/note-feed";
+
+interface Props {
+  entries: NoteEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section class="note" aria-labelledby="note-heading">
+      <h2 id="note-heading">note</h2>
+      <ul>
+        {entries.map((entry) => (
+          <li>
+            <a href={entry.href} target="_blank" rel="noopener noreferrer">
+              <time datetime={entry.date.replaceAll(".", "-")}>{entry.date}</time>
+              <span>{entry.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .note {
+    padding: 28px 28px 48px;
+  }
+  h2 {
+    margin-bottom: 8px;
+    font-size: 22px;
+    font-weight: 900;
+  }
+  a {
+    display: flex;
+    gap: 18px;
+    padding: 10px 0;
+    border-top: 1px solid var(--ink);
+    font-size: 14px;
+  }
+  a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 1023px) {
+    .note {
+      position: relative;
+      z-index: 6;
+      padding: 28px 18px 48px;
+      background: var(--ivory);
+    }
+  }
+</style>

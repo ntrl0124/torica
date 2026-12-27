@@ -1,0 +1,152 @@
+---
+import type { Work } from "../data/works";
+import { pickVideo } from "../lib/works";
+import GenreIcon from "./GenreIcon.astro";
+
+interface Props {
+  works: Work[];
+}
+
+const { works } = Astro.props;
+---
+
+<ul class="works" data-works-list aria-label="つくったもの">
+  {
+    works.map((work) => {
+      const video = pickVideo(work);
+      return (
+        <li
+          class="work"
+          style={`--work-color:${work.color};--work-text:${work.textColor === "dark" ? "#1A1A1A" : "#fff"}`}
+          data-work-row
+          data-color={work.color}
+          data-image={work.imageSrc}
+          data-video={video?.src}
+          data-orientation={video?.orientation}
+        >
+          <span class="work__icons">
+            {work.genres.map((genre) => <GenreIcon genre={genre} />)}
+          </span>
+          <div class="work__text">
+            <h2>
+              <a class="work__link" href={work.href} target="_blank" rel="noopener noreferrer">
+                {work.title}
+              </a>
+            </h2>
+            <p>
+              <b>{work.kind}</b>
+              {work.summary}
+            </p>
+            {work.extraLink && (
+              <a class="work__extra" href={work.extraLink.href} target="_blank" rel="noopener noreferrer">
+                {work.extraLink.label}
+              </a>
+            )}
+          </div>
+          <img class="work__image" src={work.imageSrc} alt="" loading="lazy" decoding="async" />
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .work {
+    position: relative;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) clamp(130px, 13vw, 200px);
+    align-items: center;
+    border-bottom: 2px solid var(--ink);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .work__icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-left: 16px;
+  }
+  .work__text {
+    padding: 14px 20px 14px 12px;
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  h2 {
+    font-size: clamp(24px, 2.7vw, 42px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  /* 行のどこを押しても、作品のリンクが開く */
+  .work__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .work__link:focus-visible {
+    outline: none;
+  }
+  .work:has(.work__link:focus-visible) {
+    outline: 4px solid var(--ink);
+    outline-offset: -6px;
+  }
+  p {
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  b {
+    margin-right: 0.9em;
+    font-weight: 700;
+  }
+  .work__extra {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .work__image {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-left: 2px solid var(--ink);
+  }
+  .work.is-selected {
+    background: var(--work-color);
+    color: var(--work-text);
+  }
+  .work.is-selected .work__text {
+    transform: translateX(10px);
+  }
+
+  @media (max-width: 1023px) {
+    .work {
+      grid-template-columns: 48px minmax(0, 1fr) 32%;
+    }
+    .work__icons {
+      padding-left: 10px;
+    }
+    .work__icons :global(svg) {
+      width: 24px;
+      height: 24px;
+    }
+    .work__text {
+      padding: 12px 12px 12px 8px;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    p {
+      font-size: 12px;
+    }
+    b {
+      display: block;
+    }
+  }
+</style>

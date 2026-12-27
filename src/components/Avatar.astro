@@ -1,0 +1,56 @@
+---
+const poses = [
+  { name: "idle", alt: "文鳥を抱えたトリカのアバター" },
+  { name: "present", alt: "" },
+];
+---
+
+{
+  poses.map(({ name, alt }) => (
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset={`/avatar/${name}-still.webp`} />
+      <img
+        class={`avatar avatar--${name}`}
+        src={`/avatar/${name}.webp`}
+        alt={alt}
+        data-avatar-idle={name === "idle" ? "" : undefined}
+      />
+    </picture>
+  ))
+}
+
+<style>
+  .avatar {
+    position: absolute;
+    left: 50%;
+    top: 5%;
+    height: 118%;
+    max-width: none;
+    transform: translateX(-50%);
+    transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .avatar--present,
+  :global([data-media]) .avatar--idle {
+    visibility: hidden;
+  }
+  :global([data-media]) .avatar--present {
+    visibility: visible;
+  }
+  :global([data-media="landscape"]) .avatar {
+    transform: translate(-50%, 40%);
+  }
+  :global([data-media="portrait"]) .avatar {
+    transform: translate(-82%, 16%);
+  }
+
+  @media (max-width: 1023px) {
+    .avatar {
+      top: 9%;
+      left: 74%;
+      height: 200%;
+    }
+    :global([data-media]) .avatar.avatar {
+      transform: translate(-50%, 10%);
+    }
+  }
+</style>

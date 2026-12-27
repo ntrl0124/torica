@@ -1,35 +1,24 @@
 export type LinkItem = {
-  platform: "github" | "x" | "mixi2";
   label: string;
   href: string;
-  iconSrc: string;
-  linkClassName?: string;
-  iconClassName?: string;
+  /** 省略すると、名前を文字で表示する */
+  iconSrc?: string;
+  tone?: "dark";
 };
 
+/** 書いた順に表示する */
 export const links: LinkItem[] = [
-  {
-    platform: "github",
-    label: "GitHub",
-    href: "https://github.com/ntrl0124",
-    iconSrc: "/images/github-logo.svg",
-    linkClassName: "social-link--github",
-    iconClassName: "social-icon__image--github",
-  },
-  {
-    platform: "x",
-    label: "X",
-    href: "https://x.com/torica124nishi",
-    iconSrc: "/images/x-logo.svg",
-    linkClassName: "social-link--x",
-    iconClassName: "social-icon__image--x",
-  },
-  {
-    platform: "mixi2",
-    label: "mixi2",
-    href: "https://mixi.social/@nishi124",
-    iconSrc: "/images/mixi2-logo.png",
-    linkClassName: "social-link--mixi2",
-    iconClassName: "social-icon__image--mixi2",
-  },
+  { label: "GitHub", href: "https://github.com/ntrl0124", iconSrc: "/images/github-logo.svg" },
+  { label: "booth", href: "https://torica.booth.pm/" },
+  { label: "note", href: "https://note.com/torica" },
+  { label: "YouTube", href: "https://www.youtube.com/@inishi--torica" },
+  { label: "X", href: "https://x.com/torica124nishi", iconSrc: "/images/x-logo.svg", tone: "dark" },
+  { label: "mixi2", href: "https://mixi.social/@nishi124", iconSrc: "/images/mixi2-logo.png" },
 ];
+
+/** GoogleフォームのURL。公開前に必ず設定する（空の間、ボタンは表示されるが押しても移動しない） */
+export const contactHref = "";
+
+export const supportHref = "https://ofuse.me/torica124nishi";
+
+export const noteFeedUrl = "https://note.com/torica/rss";

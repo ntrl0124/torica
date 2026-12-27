@@ -1,0 +1,87 @@
+---
+import Avatar from "./Avatar.astro";
+---
+
+<div class="stage" data-stage>
+  <div class="media" aria-hidden="true">
+    <img data-stage-image alt="" hidden />
+    <video data-stage-video muted loop playsinline preload="none" tabindex="-1" hidden></video>
+  </div>
+  <Avatar />
+</div>
+
+<style>
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 52vh;
+    min-height: 380px;
+    overflow: hidden;
+    background: var(--stage-color, var(--red));
+    border-bottom: 2px solid var(--ink);
+    transition: background-color 0.2s;
+  }
+  .media {
+    position: absolute;
+    opacity: 0;
+    transform: translateY(-16px);
+    transition:
+      opacity 0.18s,
+      transform 0.3s;
+  }
+  .media > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+  }
+  .media > [hidden] {
+    display: none;
+  }
+  .stage[data-media] .media {
+    opacity: 1;
+    transform: none;
+  }
+  .stage[data-media="landscape"] .media {
+    top: 5%;
+    right: 5%;
+    left: 5%;
+    max-height: 43%;
+    margin: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .stage[data-media="portrait"] .media {
+    top: 7%;
+    right: 5%;
+    height: 80%;
+    aspect-ratio: 9 / 16;
+  }
+
+  @media (max-width: 1023px) {
+    .stage {
+      z-index: 5;
+      flex: none;
+      order: -1;
+      height: 36vh;
+      min-height: 250px;
+    }
+    .stage[data-media="landscape"] .media {
+      top: 0;
+      right: auto;
+      bottom: 0;
+      left: 4%;
+      width: 55%;
+      height: max-content;
+      max-height: 90%;
+      margin: auto 0;
+    }
+    .stage[data-media="portrait"] .media {
+      top: 6%;
+      right: auto;
+      left: 12%;
+      height: 88%;
+    }
+  }
+</style>

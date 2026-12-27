@@ -44,7 +44,7 @@
 | `src/components/LikesPanel.astro` | LIKESのマスと説明 |
 | `src/components/Opening.astro` | 開いたときの演出 |
 | `src/pages/index.astro` / `src/styles/global.css` | ページの組み立てと共通の見た目 |
-| `tests/unit/*.test.ts` / `tests/build/output.test.ts` | 判定のテスト、ビルド結果のテスト |
+| `tests/unit/*.test.ts` / `tests/output/site.test.ts` | 判定のテスト、ビルド結果のテスト |
 
 ---
 
@@ -207,7 +207,7 @@ test("作品が決めた順に並ぶ", () => {
 
 ```json
     "test": "node --test \"tests/unit/*.test.ts\"",
-    "test:build": "node --test \"tests/build/*.test.ts\"",
+    "test:build": "node --test \"tests/output/*.test.ts\"",
 ```
 
 - [ ] **Step 5: テストが失敗することを確かめる**
@@ -561,7 +561,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 動きを付ける前の、読めて押せるページを作り、現行の部品を置き換える。
 
 **Files:**
-- Create: `src/components/{GenreIcon,WorksList,NoteFeed,Avatar,Stage,Profile,LikesPanel}.astro`, `tests/build/output.test.ts`
+- Create: `src/components/{GenreIcon,WorksList,NoteFeed,Avatar,Stage,Profile,LikesPanel}.astro`, `tests/output/site.test.ts`
 - Modify: `src/data/profile.ts`, `src/data/links.ts`, `src/pages/index.astro`, `src/styles/global.css`
 - Delete: `src/components/{Accordion,Hero,LikeModal,LikesGrid,LinksCard,ProfileCard,ScrollPrompt,SocialIcon,WorkCard,WorksCarousel}.astro`
 
@@ -572,7 +572,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 - [ ] **Step 1: ビルド結果のテストを書く**
 
-ファイル: `tests/build/output.test.ts`
+ファイル: `tests/output/site.test.ts`
 
 ```ts
 import assert from "node:assert/strict";
@@ -1747,7 +1747,7 @@ Expected: 型エラー0件、すべてPASS
 - [ ] **Step 9: コミット**
 
 ```bash
-git add src/components src/data/profile.ts src/data/links.ts src/pages/index.astro src/styles/global.css tests/build/output.test.ts
+git add src/components src/data/profile.ts src/data/links.ts src/pages/index.astro src/styles/global.css tests/output/site.test.ts
 git commit -m "作品一覧を主役にした新しいページへ置き換え
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"

@@ -1,0 +1,153 @@
+---
+import type { LikeItem } from "../data/likes";
+
+interface Props {
+  likes: LikeItem[];
+}
+
+const { likes } = Astro.props;
+---
+
+<div class="likes" data-likes>
+  <p class="likes__heading">LIKES<small>好きなもの</small></p>
+  {
+    likes.map((like) => (
+      <button type="button" data-like={like.id} aria-haspopup="dialog">
+        <img src={like.imageSrc} alt="" style={like.tileImageStyle} loading="lazy" />
+        <b>{like.title}</b>
+      </button>
+    ))
+  }
+  {
+    likes.map((like) => (
+      <div class="detail" data-like-detail={like.id} role="dialog" aria-label={like.title} hidden>
+        <img src={like.imageSrc} alt="" loading="lazy" />
+        <div>
+          <strong>{like.title}</strong>
+          <p>{like.description}</p>
+        </div>
+        <button type="button" data-like-close>閉じる</button>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-likes]");
+
+  if (root) {
+    let opener: HTMLElement | null = null;
+
+    const close = () => {
+      const detail = root.querySelector<HTMLElement>("[data-like-detail]:not([hidden])");
+      if (!detail) return;
+      detail.hidden = true;
+      opener?.focus();
+    };
+
+    root.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLElement>("button");
+      if (!button) return;
+      if (button.hasAttribute("data-like-close")) {
+        close();
+        return;
+      }
+      const detail = root.querySelector<HTMLElement>(`[data-like-detail="${button.dataset.like}"]`);
+      if (!detail) return;
+      opener = button;
+      detail.hidden = false;
+      detail.querySelector<HTMLElement>("[data-like-close]")?.focus();
+    });
+
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+  }
+</script>
+
+<style>
+  .likes {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .likes__heading {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  small {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  [data-like] {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 6px;
+  }
+  [data-like] img {
+    position: absolute;
+    max-width: none;
+    transition: transform 0.25s;
+  }
+  [data-like]:hover img {
+    transform: scale(1.06);
+  }
+  b {
+    position: absolute;
+    bottom: 7px;
+    left: 7px;
+    padding: 5px 9px;
+    background: var(--navy);
+    border-radius: 99px;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+  }
+  .detail {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px;
+    background: var(--mist);
+    border-radius: 6px;
+    color: var(--ink);
+  }
+  .detail[hidden] {
+    display: none;
+  }
+  .detail img {
+    width: 38%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .detail p {
+    font-size: 14px;
+  }
+  [data-like-close] {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 6px 13px;
+    background: var(--ink);
+    border-radius: 99px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+</style>

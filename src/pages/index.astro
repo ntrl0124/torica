@@ -1,12 +1,14 @@
 ---
-import Hero from "../components/Hero.astro";
-import ProfileCard from "../components/ProfileCard.astro";
-import ScrollPrompt from "../components/ScrollPrompt.astro";
-import WorksCarousel from "../components/WorksCarousel.astro";
-import { links } from "../data/links";
+import NoteFeed from "../components/NoteFeed.astro";
+import Profile from "../components/Profile.astro";
+import Stage from "../components/Stage.astro";
+import WorksList from "../components/WorksList.astro";
 import { likes } from "../data/likes";
+import { contactHref, links, noteFeedUrl, supportHref } from "../data/links";
 import { profile } from "../data/profile";
 import { works } from "../data/works";
+import { fetchNoteEntries } from "../lib/note-feed";
+import { getVisibleWorks } from "../lib/works";
 import "../styles/global.css";
 
 const siteTitle = "TORICA";
@@ -15,11 +17,9 @@ const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://torica.me"
 const canonicalUrl = `${siteUrl}/`;
 const ogImageUrl = new URL("/images/main-visual.png", siteUrl).toString();
 
-const navLinks = [
-  { label: "プロフィール", href: "#profile", tone: "default" },
-  { label: "制作物", href: "#works", tone: "default" },
-  // { label: "お問い合わせ", href: "mailto:hello@example.com", tone: "accent" }, TODO: 用意したら開通
-];
+// 許可待ちの作品は、開発サーバーでだけ確認できる
+const visibleWorks = getVisibleWorks(works, { includePending: import.meta.env.DEV });
+const noteEntries = await fetchNoteEntries(noteFeedUrl);
 ---
 
 <!doctype html>
@@ -47,61 +47,90 @@ const navLinks = [
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&family=M+PLUS+1p:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&family=M+PLUS+1p:wght@400;500;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-    />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
   <body>
-    <main class="mx-auto max-w-[1680px] overflow-hidden px-4 py-4 md:px-6 md:py-6 xl:px-8">
-      <div class="split-layout">
-        <div class="split-layout__hero">
-          <Hero
-            imageSrc="/images/main-visual.png"
-            imageAlt=""
-          />
-        </div>
-
-        <div class="split-layout__content space-y-4 xl:space-y-6">
-          <nav class="top-nav" aria-label="セクションナビゲーション">
-            {navLinks.map((link) => (
-              <a
-                href={link.href}
-                class:list={[
-                  "chip",
-                  link.tone === "accent" ? "chip--accent" : "chip--ghost",
-                ]}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <section id="profile" class="paper-card bg-accentNavy">
-            <ProfileCard
-              name={profile.name}
-              intro={profile.intro}
-              sections={profile.sections}
-              socialLinks={links}
-              likes={likes}
-            />
-          </section>
-
-          <WorksCarousel works={works} />
-
-          <!-- TODO: スクロール量が増えたら設置 -->
-          <!-- <section>
-            <LinksCard links={links} contactHref="mailto:hello@example.com" />
-          </section> -->
-
-          <p class="text-center">&copy; 2026 TORICA／INISHI</p>
-        </div>
-      </div>
-    </main>
-
-    <ScrollPrompt />
+    <div class="page">
+      <main class="left">
+        <header class="masthead">
+          <h1><img src="/images/favicon.svg" alt="" />{siteTitle}</h1>
+          <p>つくったもの</p>
+        </header>
+        <WorksList works={visibleWorks} />
+        <NoteFeed entries={noteEntries} />
+      </main>
+      <aside class="right" data-scroll-pane aria-label="プロフィール">
+        <Stage />
+        <Profile
+          profile={profile}
+          links={links}
+          likes={likes}
+          contactHref={contactHref}
+          supportHref={supportHref}
+        />
+      </aside>
+    </div>
   </body>
 </html>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.72fr) minmax(340px, 1fr);
+    height: 100vh;
+  }
+  .left,
+  .right {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .left {
+    border-right: 2px solid var(--ink);
+  }
+  .right {
+    background: var(--navy);
+  }
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    border-bottom: 2px solid var(--ink);
+  }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  h1 img {
+    height: 30px;
+  }
+  .masthead p {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1023px) {
+    .page {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    .left,
+    .right {
+      display: contents;
+    }
+    .masthead {
+      order: -2;
+      padding: 14px 18px;
+    }
+  }
+</style>

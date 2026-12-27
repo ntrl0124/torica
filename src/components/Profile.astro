@@ -1,0 +1,260 @@
+---
+import type { LikeItem } from "../data/likes";
+import type { LinkItem } from "../data/links";
+import type { ProfileData } from "../data/profile";
+import LikesPanel from "./LikesPanel.astro";
+
+interface Props {
+  profile: ProfileData;
+  links: LinkItem[];
+  likes: LikeItem[];
+  contactHref: string;
+  supportHref: string;
+}
+
+const { profile, links, likes, contactHref, supportHref } = Astro.props;
+const likesIndex = profile.sections.length;
+---
+
+<section class="profile" aria-labelledby="profile-name">
+  <p class="copy">{profile.copy}</p>
+  <h2 id="profile-name">{profile.name}</h2>
+  <p class="intro">{profile.intro}</p>
+
+  <ul class="links" aria-label="SNS">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            class:list={["link", { "link--icon": link.iconSrc, "link--dark": link.tone === "dark" }]}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {link.iconSrc ? <img src={link.iconSrc} alt={link.label} /> : link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="actions">
+    <a class="action action--contact" href={contactHref || undefined} target="_blank" rel="noopener noreferrer">
+      お問い合わせ
+    </a>
+    <a class="action action--support" href={supportHref} target="_blank" rel="noopener noreferrer">
+      ひとくち応援<small>OFUSE</small>
+    </a>
+  </div>
+
+  <div class="more" data-more>
+    {
+      profile.sections.map((section, index) => (
+        <>
+          <button type="button" aria-expanded="false" aria-controls={`more-${index}`}>
+            <i aria-hidden="true">＋</i>
+            {section.title}
+          </button>
+          <div class="panel" id={`more-${index}`}>
+            <ul class="words">
+              {section.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </>
+      ))
+    }
+    <button type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
+      <i aria-hidden="true">＋</i>LIKES
+    </button>
+    <div class="panel" id={`more-${likesIndex}`}>
+      <LikesPanel likes={likes} />
+    </div>
+  </div>
+
+  <p class="copyright"><small>&copy; 2026 TORICA／INISHI</small></p>
+</section>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-more] > button")];
+  const panelOf = (button: HTMLButtonElement) =>
+    document.getElementById(button.getAttribute("aria-controls") ?? "");
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const willOpen = button.getAttribute("aria-expanded") !== "true";
+      for (const other of buttons) {
+        const open = other === button && willOpen;
+        other.setAttribute("aria-expanded", String(open));
+        panelOf(other)?.classList.toggle("is-open", open);
+      }
+      if (willOpen) {
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        panelOf(button)?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      }
+    });
+  }
+</script>
+
+<style>
+  .profile {
+    position: relative;
+    z-index: 2;
+    min-height: 48vh;
+    padding: 22px 28px 28px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .copy {
+    font-size: clamp(20px, 1.9vw, 28px);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  h2 {
+    margin: 10px 0 6px;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .intro {
+    font-size: 14.5px;
+    line-height: 1.75;
+    white-space: pre-line;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .link {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 15px;
+    background: #fff;
+    border-radius: 22px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.2s;
+  }
+  .link:hover {
+    transform: translateY(-3px);
+  }
+  .link--icon {
+    padding: 0;
+  }
+  .link--dark {
+    background: var(--ink);
+  }
+  .link img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 50px;
+    border: 2px solid var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 0.2s;
+  }
+  .action:hover {
+    transform: translateY(-3px);
+  }
+  .action--contact {
+    background: #fff;
+    color: var(--ink);
+  }
+  .action--support {
+    background: var(--red);
+    color: #fff;
+  }
+  .action small {
+    font-size: 11px;
+  }
+  .more {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+  .more > button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    order: 1;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 900;
+    transition: color 0.15s;
+  }
+  .more > button:hover,
+  .more > button[aria-expanded="true"] {
+    color: #ffd76a;
+  }
+  .more i {
+    font-size: 18px;
+    font-style: normal;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  .more > button[aria-expanded="true"] i {
+    transform: rotate(45deg);
+  }
+  .panel {
+    grid-column: 1 / -1;
+    order: 2;
+    padding: 10px 0 14px;
+  }
+  /* JavaScriptが動かないときは、最初から開いておく */
+  :global(html.js) .panel:not(.is-open) {
+    display: none;
+  }
+  .words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: 14px;
+  }
+  .copyright {
+    margin-top: 18px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 1023px) {
+    .profile {
+      z-index: 6;
+      padding: 26px 18px 40px;
+      border-top: 2px solid var(--ink);
+    }
+    .copy {
+      font-size: 24px;
+    }
+    .more {
+      display: flex;
+      flex-direction: column;
+      margin-top: 18px;
+    }
+    .more > button {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+    .more > button,
+    .panel {
+      order: 0;
+    }
+  }
+</style>
