@@ -29,11 +29,20 @@ import Avatar from "./Avatar.astro";
       video.hidden = true;
     };
 
+    // 読み込みが終わる前に見せると、枠の白い下地がちらつく。準備ができてから見せる
+    const reveal = (selection: WorkSelection) => {
+      if (current === selection) stage.dataset.ready = "";
+    };
+
     const showImage = (selection: WorkSelection) => {
       stopVideo();
       image.src = selection.imageSrc;
       image.hidden = false;
       stage.dataset.media = "landscape";
+      image.decode().then(
+        () => reveal(selection),
+        () => {}, // 画像も読めないときは、枠を出さない
+      );
     };
 
     const showVideo = (selection: WorkSelection, src: string) => {
@@ -41,7 +50,7 @@ import Avatar from "./Avatar.astro";
       video.hidden = false;
       video.src = src;
       stage.dataset.media = selection.orientation;
-      video.play().catch((error: DOMException) => {
+      video.play().then(() => reveal(selection)).catch((error: DOMException) => {
         // 別の作品へ移ったときの中断は、失敗ではない
         if (error.name !== "AbortError" && current === selection) showImage(selection);
       });
@@ -49,6 +58,7 @@ import Avatar from "./Avatar.astro";
 
     onSelection((selection) => {
       current = selection;
+      delete stage.dataset.ready;
       if (!selection) {
         stopVideo();
         delete stage.dataset.media;
@@ -82,9 +92,6 @@ import Avatar from "./Avatar.astro";
     position: absolute;
     opacity: 0;
     transform: translateY(-16px);
-    transition:
-      opacity 0.18s,
-      transform 0.3s;
   }
   .media > * {
     width: 100%;
@@ -97,9 +104,13 @@ import Avatar from "./Avatar.astro";
   .media > [hidden] {
     display: none;
   }
-  .stage[data-media] .media {
+  /* 隠すときはすぐに消し、見せるときだけふわっと出す */
+  .stage[data-ready] .media {
     opacity: 1;
     transform: none;
+    transition:
+      opacity 0.18s,
+      transform 0.3s;
   }
   .stage[data-media="landscape"] .media {
     top: 5%;
