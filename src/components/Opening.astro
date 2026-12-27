@@ -28,34 +28,45 @@ const { copy } = Astro.props;
     const finish = () => {
       state = "done";
       root.classList.remove("is-opening");
+      document.dispatchEvent(new Event("opening:end"));
       window.removeEventListener("keydown", skip);
     };
 
     const land = async () => {
       if (state !== "bouncing") return;
       state = "landing";
+
+      // はずんでいる途中の形から、そのまま跳び始める
+      const start = new DOMMatrix(getComputedStyle(bird).transform);
       bird.getAnimations().forEach((animation) => animation.cancel());
 
       const from = bird.getBoundingClientRect();
       const body = avatar.getBoundingClientRect();
       const frame = stage.getBoundingClientRect();
-      const dx = body.left + body.width * HELD.x - (from.left + from.width / 2);
-      const dy = body.top + body.height * HELD.y - (from.top + from.height / 2);
       const scale = (body.height * HELD.height) / from.height;
-      const timing: KeyframeAnimationOptions = { duration: 560, fill: "forwards" };
+      // 変形の基準は足もと（下辺の中央）なので、足もとの行き先で計算する
+      const dx = body.left + body.width * HELD.x - (from.left + from.width / 2);
+      const dy = body.top + body.height * (HELD.y + HELD.height / 2) - from.bottom;
+      const timing: KeyframeAnimationOptions = { duration: 680, fill: "forwards" };
 
-      bird.style.transformOrigin = "50% 50%";
-      bird.animate(
-        [
-          { transform: "none", easing: "cubic-bezier(.2,.7,.4,1)" },
-          {
-            transform: `translate(${dx * 0.5}px, ${Math.min(dy, 0) - 90}px) scale(${(1 + scale) / 2})`,
-            easing: "cubic-bezier(.6,0,.8,.4)",
-          },
-          { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-        ],
-        timing,
-      );
+      // 途中で止まらないよう、1本の放物線を細かく区切って動かす
+      const steps = 40;
+      const lift = Math.max(120, window.innerHeight * 0.2);
+      const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+      const flight = Array.from({ length: steps + 1 }, (_, index): Keyframe => {
+        // 勢いよく跳び、腕に収まる直前でやわらかく減速する
+        const t = 1 - (1 - index / steps) ** 1.5;
+        const size = mix(1, scale, t * t * (3 - 2 * t));
+        // 踏み切りで縦に伸び、頂点に向けて元の形に戻る
+        const settle = Math.min(1, t / 0.18);
+        const stretch = 0.1 * Math.sin(Math.PI * Math.min(1, t / 0.55));
+        const x = mix(start.e, dx, t);
+        const y = mix(start.f, dy, t) - 4 * lift * t * (1 - t);
+        const scaleX = size * (mix(start.a, 1, settle) - stretch);
+        const scaleY = size * (mix(start.d, 1, settle) + stretch);
+        return { transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` };
+      });
+      bird.animate(flight, timing);
       copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
       document.querySelectorAll("[data-work-row]").forEach((row, index) => {
         row.animate(
@@ -108,11 +119,11 @@ const { copy } = Astro.props;
             { offset: 0, transform: "translateY(-160%) scale(.94,1.07)", easing: fall },
             ...hop(0.2, 42),
             ...hop(0.5, 24),
-            { offset: 0.8, transform: "scale(1.1,.9)", easing: rise },
-            { offset: 0.9, transform: "scale(.97,1.03)" },
-            { offset: 1, transform: "none" },
+            { offset: 0.8, transform: "scale(1.12,.86)", easing: "ease-in-out" },
+            // 最後は、しゃがんで力をためた形で跳び立つ
+            { offset: 1, transform: "scale(1.18,.78)" },
           ],
-          { duration: 1300, fill: "both" },
+          { duration: 1200, fill: "both" },
         ).finished;
         await land();
       } catch {
@@ -148,6 +159,7 @@ const { copy } = Astro.props;
     max-width: none;
     translate: -50% -50%;
     transform-origin: 50% 100%;
+    will-change: transform;
   }
   p {
     position: absolute;

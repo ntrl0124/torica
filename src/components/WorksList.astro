@@ -24,6 +24,7 @@ const { works } = Astro.props;
           data-video={video?.src}
           data-orientation={video?.orientation}
         >
+          <img class="work__image" src={work.imageSrc} alt="" />
           <div class="work__text">
             <h2>
               <a class="work__link" href={work.href} target="_blank" rel="noopener noreferrer">
@@ -43,7 +44,6 @@ const { works } = Astro.props;
           <span class="work__icons">
             {work.genres.map((genre) => <GenreIcon genre={genre} />)}
           </span>
-          <img class="work__image" src={work.imageSrc} alt="" />
         </li>
       );
     })
@@ -85,9 +85,34 @@ const { works } = Astro.props;
     select(window.scrollY < 24 ? null : (row ?? null));
   }
 
+  // 演出の直後は、文鳥を抱えた姿を見せたい。カーソルが初めから一覧の上にあっても、
+  // 少し待ったうえで、実際に動かされるまでは紹介を始めない
+  const HOLD = 700;
+  let openedAt = -HOLD;
+  let resting: { x: number; y: number } | null = null;
+  let armed = false;
+
+  document.addEventListener("opening:end", () => {
+    openedAt = performance.now();
+  });
+  document.addEventListener("mousemove", (event) => {
+    if (armed) return;
+    const waiting =
+      document.documentElement.classList.contains("is-opening") ||
+      performance.now() - openedAt < HOLD;
+    if (waiting || !resting) {
+      resting = { x: event.clientX, y: event.clientY };
+      return;
+    }
+    if (Math.hypot(event.clientX - resting.x, event.clientY - resting.y) < 4) return;
+    armed = true;
+    const row = (event.target as Element).closest<HTMLElement>("[data-work-row]");
+    if (row && !narrow.matches) select(row);
+  });
+
   for (const row of rows) {
     row.addEventListener("mouseenter", () => {
-      if (!narrow.matches) select(row);
+      if (armed && !narrow.matches) select(row);
     });
     row.addEventListener("focusin", () => {
       if (!narrow.matches) select(row);
@@ -107,7 +132,7 @@ const { works } = Astro.props;
   .work {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto clamp(130px, 13vw, 200px);
+    grid-template-columns: clamp(130px, 13vw, 200px) minmax(0, 1fr) auto;
     align-items: center;
     border-bottom: 2px solid var(--ink);
     transition:
@@ -117,10 +142,10 @@ const { works } = Astro.props;
   .work__icons {
     display: flex;
     gap: 8px;
-    padding-right: 18px;
+    padding-right: 28px;
   }
   .work__text {
-    padding: 11px 12px 11px 28px;
+    padding: 11px 12px 11px 22px;
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   h2 {
@@ -166,7 +191,7 @@ const { works } = Astro.props;
     height: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
   }
   .work.is-selected {
     background: var(--work-color);
@@ -178,7 +203,7 @@ const { works } = Astro.props;
 
   @media (max-width: 1023px) {
     .work {
-      grid-template-columns: minmax(0, 1fr) auto 32%;
+      grid-template-columns: 32% minmax(0, 1fr) auto;
     }
     .work__icons {
       gap: 4px;
@@ -189,7 +214,7 @@ const { works } = Astro.props;
       height: 24px;
     }
     .work__text {
-      padding: 12px 6px 12px 18px;
+      padding: 12px 6px 12px 12px;
     }
     h2 {
       font-size: 21px;
