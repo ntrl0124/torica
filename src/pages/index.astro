@@ -65,7 +65,6 @@ const noteEntries = await fetchNoteEntries(noteFeedUrl);
       <main class="left">
         <header class="masthead">
           <h1><img src="/images/favicon.svg" alt="" />{siteTitle}</h1>
-          <p>つくったもの</p>
         </header>
         <WorksList works={visibleWorks} />
         <NoteFeed entries={noteEntries} />
