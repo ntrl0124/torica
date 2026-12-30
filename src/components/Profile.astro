@@ -14,30 +14,39 @@ interface Props {
 }
 
 const { profile, links, likes, contactHref, supportHref } = Astro.props;
-const likesIndex = profile.sections.length;
+
 ---
 
 <section class="profile" aria-labelledby="profile-name">
-  <p class="copy">{profile.copy}</p>
-  <h2 id="profile-name">{profile.name}</h2>
-  <p class="intro">{profile.intro}</p>
+  <div class="bio">
+    <button type="button" class="portrait" aria-label="アバターの動画を再生">
+      <img src="/avatar/idle-still.webp" width="382" height="720" alt="" />
+      <canvas width="382" height="720" aria-hidden="true"></canvas>
+    </button>
+    <div>
+      <h2 id="profile-name">{profile.name}</h2>
+      <p class="intro">{profile.intro}</p>
 
-  <ul class="links" aria-label="SNS">
-    {
-      links.map((link) => (
-        <li>
-          <a
-            class:list={["link", { "link--icon": link.iconSrc, "link--dark": link.tone === "dark" }]}
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {link.iconSrc ? <img src={link.iconSrc} alt={link.label} /> : link.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+      <ul class="links" aria-label="SNS">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                class="link"
+                aria-label={link.label}
+                title={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span aria-hidden="true" class:list={[{ "wide-logo": link.label === "mixi2", "note-logo": link.label === "note" }]} style={`--logo: url("${link.iconSrc}")`}></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
 
   <div class="actions">
     <a class="action action--contact" href={contactHref || undefined} target="_blank" rel="noopener noreferrer">
@@ -48,13 +57,8 @@ const likesIndex = profile.sections.length;
     </a>
   </div>
 
+  <div class="favorites"><LikesPanel likes={likes} /></div>
   <div class="more" data-more>
-    <button class="more__button" type="button" aria-expanded="false" aria-controls={`more-${likesIndex}`}>
-      <i aria-hidden="true">＋</i>LIKES
-    </button>
-    <div class="panel panel--flush" id={`more-${likesIndex}`}>
-      <LikesPanel likes={likes} />
-    </div>
     {
       profile.sections.map((section, index) => (
         <>
@@ -72,10 +76,66 @@ const likesIndex = profile.sections.length;
     }
   </div>
 
-  <p class="copyright"><small>&copy; 2026 TORICA／INISHI</small></p>
 </section>
 
 <script>
+  const portrait = document.querySelector<HTMLElement>(".portrait")!;
+  const sidebar = portrait.closest('aside[aria-label="プロフィール"]')!;
+  const listeners = new AbortController();
+  const observer = new ResizeObserver(checkPosition);
+
+  function checkPosition() {
+    const bounds = sidebar.getBoundingClientRect();
+    const viewport = document.documentElement.clientHeight;
+    // noteを含む右カラムの上端が画面上端に届かない場合はページ末尾で表示する。
+    const atEnd = window.scrollY + viewport >= document.documentElement.scrollHeight - 1;
+    if (bounds.top > 1 && !atEnd) return;
+    // 上端に届いた時点で頭が見切れる場合だけ、プロフィールの内側に置く。
+    portrait.classList.toggle("contained", portrait.getBoundingClientRect().top < 6);
+    portrait.classList.add("appeared");
+    listeners.abort();
+    observer.disconnect();
+  }
+
+  window.addEventListener("scroll", checkPosition, { passive: true, signal: listeners.signal });
+  window.addEventListener("resize", checkPosition, { signal: listeners.signal });
+  observer.observe(sidebar);
+  checkPosition();
+
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  const canvas = portrait.querySelector("canvas")!;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+
+  // MP4の左半分は色、右半分は透明度。罫線を隠さず静止画と同じ位置に描く。
+  let frameId: number;
+  function drawFrame() {
+    if (video.paused || video.ended) return;
+    const { width, height } = canvas;
+    context.drawImage(video, 0, 0);
+    const image = context.getImageData(0, 0, width, height);
+    context.drawImage(video, -width, 0);
+    const mask = context.getImageData(0, 0, width, height).data;
+    for (let i = 0; i < mask.length; i += 4) image.data[i + 3] = mask[i];
+    context.putImageData(image, 0, 0);
+    portrait.classList.add("playing");
+    frameId = video.requestVideoFrameCallback(drawFrame);
+  }
+
+  function reset() {
+    video.cancelVideoFrameCallback(frameId);
+    portrait.classList.remove("playing");
+  }
+  video.addEventListener("ended", reset);
+  video.addEventListener("error", reset);
+  portrait.addEventListener("click", () => {
+    if (!video.paused) return;
+    video.src ||= "/avatar/idle.mp4";
+    frameId = video.requestVideoFrameCallback(drawFrame);
+    video.play().catch(reset);
+  });
+
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-more] > button")];
   const panelOf = (button: HTMLButtonElement) =>
     document.getElementById(button.getAttribute("aria-controls") ?? "");
@@ -100,15 +160,11 @@ const likesIndex = profile.sections.length;
   .profile {
     position: relative;
     z-index: 2;
-    min-height: 48vh;
-    padding: 22px 28px 28px;
-    background: var(--navy);
-    color: #fff;
-  }
-  .copy {
-    font-size: clamp(20px, 1.9vw, 28px);
-    font-weight: 800;
-    line-height: 1.4;
+    border-top: 2px solid var(--ink);
+    --profile-top: 22px;
+    padding: var(--profile-top) 28px 0;
+    background: var(--ivory);
+    color: var(--ink);
   }
   h2 {
     margin: 10px 0 6px;
@@ -118,43 +174,73 @@ const likesIndex = profile.sections.length;
   }
   .intro {
     font-size: 14.5px;
-    line-height: 1.75;
-    white-space: pre-line;
+    line-height: 1.5;
+    text-align: justify;
   }
+  .bio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(26%, 96px);
+    align-items: center;
+    gap: 10px;
+    margin-right: -16px;
+  }
+  .portrait {
+    grid-area: 1 / 2;
+    align-self: start;
+    position: relative;
+    cursor: pointer;
+    overflow: clip;
+    overflow-clip-margin: 14px;
+  }
+  /* noteの末尾に確保した空間へ頭を出す。記事がない場合は欄内に収める。 */
+  :global(.note) + .profile .portrait:not(.contained) {
+    margin-top: calc(-1 * (var(--profile-top) + var(--portrait-rise)));
+  }
+  .portrait.contained { margin-top: calc(6px - var(--profile-top)); }
+  /* 元画像の人物は横幅382pxのうち左50〜261px。左右の透明余白だけを除く。 */
+  .portrait img, .portrait canvas {
+    width: 155%;
+    max-width: none;
+    margin-left: -13%;
+  }
+  .portrait canvas { position:absolute; top:0; left:0; visibility:hidden; }
+  .portrait.playing canvas { visibility:visible; }
+  .portrait.playing img { visibility:hidden; }
+  :global(html.js) .portrait:not(.appeared) { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait.appeared { animation: portrait-in .6s ease; }
+  }
+  @keyframes portrait-in {
+    0% { opacity:0; transform:translateX(-10px) scale(.98); }
+    40% { opacity:1; transform:translateX(-2px) scale(1.01); }
+    60% { transform:scale(.996); }
+    80% { transform:scale(1.001); }
+    100% { transform:none; }
+  }
+  .favorites { padding:14px; margin:0 -28px; border-bottom:2px solid var(--ink); }
   .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 40px));
     margin-top: 16px;
   }
   .link {
     display: grid;
     place-items: center;
-    min-width: 44px;
-    height: 44px;
-    padding: 0 15px;
-    background: #fff;
-    border-radius: 22px;
+    height: 40px;
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-    transition: transform 0.2s;
+    transition: transform .2s ease;
   }
+  .link span {
+    width: 21px;
+    height: 21px;
+    background: currentColor;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  .link .wide-logo { width: 27px; }
+  .link .note-logo { width: 19px; height: 19px; }
   .link:hover {
     transform: translateY(-3px);
   }
-  .link--icon {
-    padding: 0;
-  }
-  .link--dark {
-    background: var(--ink);
-  }
-  .link img {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-  }
-  /* 左右の余白を打ち消して、幅いっぱいに2つ並べる */
   .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -168,6 +254,10 @@ const likesIndex = profile.sections.length;
     min-height: 60px;
     font-size: 15px;
     font-weight: 700;
+    line-height: 1;
+    svg {
+      margin-top: -.1em;
+    }
   }
   .action:focus-visible {
     outline-offset: -5px;
@@ -177,7 +267,7 @@ const likesIndex = profile.sections.length;
     color: #fff;
   }
   .action--support {
-    background: var(--red);
+    background: var(--gold);
     color: #fff;
   }
   .action:hover {
@@ -189,7 +279,7 @@ const likesIndex = profile.sections.length;
   }
   .more {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin: 0 -28px;
   }
   .more > button {
@@ -200,20 +290,20 @@ const likesIndex = profile.sections.length;
     order: 1;
     min-height: 50px;
     padding: 0 4px;
-    border-bottom: 2px solid #fff;
+    border-bottom: 2px solid var(--ink);
     font-size: clamp(10.5px, 0.95vw, 14px);
     font-weight: 900;
     white-space: nowrap;
   }
   .more > button:not(:last-of-type) {
-    border-right: 2px solid #fff;
+    border-right: 2px solid var(--ink);
   }
   .more > button:focus-visible {
     outline-offset: -5px;
   }
   .more > button:hover,
   .more > button[aria-expanded="true"] {
-    color: #ffd76a;
+    color: var(--red);
   }
   .more i {
     font-size: 1.35em;
@@ -228,12 +318,8 @@ const likesIndex = profile.sections.length;
     grid-column: 1 / -1;
     order: 2;
     padding: 18px 28px 20px;
-    border-bottom: 2px solid #fff;
+    border-bottom: 2px solid var(--ink);
   }
-  .panel.panel--flush {
-    padding: 0;
-  }
-  /* JavaScriptが動かないときは、最初から開いておく */
   :global(html.js) .panel:not(.is-open) {
     display: none;
   }
@@ -243,26 +329,16 @@ const likesIndex = profile.sections.length;
     gap: 6px 18px;
     font-size: 14px;
   }
-  .copyright {
-    margin-top: 18px;
-    font-size: 14px;
-  }
 
-  @media (min-width: 1024px) {
-    .panel.panel--flush {
-      display: grid;
-      grid-template-columns: subgrid;
-    }
-  }
   @media (max-width: 1023px) {
     .profile {
       z-index: 6;
-      padding: 26px 18px 40px;
+      --profile-top: 26px;
+      padding: var(--profile-top) 18px 0;
       border-top: 2px solid var(--ink);
     }
-    .copy {
-      font-size: 24px;
-    }
+    .bio { margin-right: -10px; }
+    .favorites { display:block; margin:0 -18px; }
     .actions {
       margin-inline: -18px;
     }

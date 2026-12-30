@@ -8,165 +8,240 @@ interface Props {
 const { likes } = Astro.props;
 ---
 
-<div class="likes" data-likes>
-  <p class="likes__heading">LIKES<small>好きなもの</small></p>
-  {
-    likes.map((like) => (
-      <button type="button" data-like={like.id} aria-haspopup="dialog">
-        <img src={like.imageSrc} alt="" style={like.tileImageStyle} loading="lazy" />
-        <b>{like.title}</b>
+<div class="likes-stage">
+  <div class="likes-grid">
+    <div class="like-tile like-heading">
+      <h3 class="like-heading__title">
+        LIKES
+        <span class="like-heading__subtitle">好きなもの</span>
+      </h3>
+    </div>
+    {likes.map((like) => (
+      <button
+        type="button"
+        class="like-tile" aria-haspopup="dialog"
+        data-like-button
+        data-like-id={like.id}
+        data-like-title={like.title}
+        data-like-description={like.description}
+        aria-label={like.title}
+      >
+        <span class="like-tile__art">
+          <img
+            src={like.imageSrc}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="like-tile__image"
+            style={like.tileImageStyle}
+          />
+        </span>
+        <span class="like-tile__action" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="like-tile__action-icon"
+          >
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+        </span>
+        <span class="like-tile__tooltip">{like.title}</span>
       </button>
-    ))
-  }
-  {
-    likes.map((like) => (
-      <div class="detail" data-like-detail={like.id} role="dialog" aria-label={like.title} hidden>
-        <img src={like.imageSrc} alt="" loading="lazy" />
-        <div>
-          <strong>{like.title}</strong>
-          <p>{like.description}</p>
-        </div>
-        <button type="button" data-like-close>閉じる</button>
-      </div>
-    ))
-  }
+    ))}
+  </div>
+
+  <div class="like-modal-templates" hidden aria-hidden="true">
+    {likes.map((like) => (
+      <template data-like-template={like.id}>
+        <img
+          src={like.imageSrc}
+          alt=""
+          decoding="async"
+          class="like-modal__art"
+          style={like.modalImageStyle}
+        />
+      </template>
+    ))}
+  </div>
+
+  <div id="like-modal" class="like-modal" hidden>
+    <div class="like-modal__card" role="dialog" aria-labelledby="like-heading">
+      <button type="button" class="like-modal__close" data-like-close aria-label="閉じる">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="like-modal__close-icon"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+      <div class="like-modal__art-layer" data-like-icon></div>
+      <h3 id="like-heading" class="like-modal__title" data-like-title></h3>
+      <p class="like-modal__description" data-like-description></p>
+    </div>
+  </div>
+
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>("[data-likes]");
+  const stage = document.querySelector<HTMLElement>(".likes-stage")!;
+  const grid = stage.querySelector<HTMLElement>(".likes-grid")!;
+  const dialog = stage.querySelector<HTMLElement>("#like-modal")!;
+  const closeButton = dialog.querySelector<HTMLButtonElement>("[data-like-close]")!;
+  let opener: HTMLButtonElement | null = null;
 
-  if (root) {
-    let opener: HTMLElement | null = null;
-
-    /** 説明を開いている間は、後ろに隠れたイラストを選べないようにする */
-    const setTilesInert = (inert: boolean) => {
-      for (const tile of root.querySelectorAll<HTMLElement>("[data-like]")) tile.inert = inert;
-    };
-
-    const close = () => {
-      const detail = root.querySelector<HTMLElement>("[data-like-detail]:not([hidden])");
-      if (!detail) return;
-      detail.hidden = true;
-      setTilesInert(false);
-      opener?.focus();
-    };
-
-    root.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLElement>("button");
-      if (!button) return;
-      if (button.hasAttribute("data-like-close")) {
-        close();
-        return;
-      }
-      const detail = root.querySelector<HTMLElement>(`[data-like-detail="${button.dataset.like}"]`);
-      if (!detail) return;
-      opener = button;
-      detail.hidden = false;
-      setTilesInert(true);
-      detail.querySelector<HTMLElement>("[data-like-close]")?.focus();
-    });
-
-    root.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") close();
-    });
+  function close(restoreFocus = true) {
+    dialog.hidden = true;
+    grid.inert = false;
+    if (restoreFocus) opener?.focus({ preventScroll: true });
+    opener = null;
   }
+
+  grid.querySelectorAll<HTMLButtonElement>("[data-like-button]").forEach(button => {
+    button.addEventListener("click", () => {
+      const template = stage.querySelector<HTMLTemplateElement>(
+        `template[data-like-template="${button.dataset.likeId}"]`
+      );
+      if (!template) return;
+      dialog.querySelector("[data-like-title]")!.textContent = button.dataset.likeTitle ?? "";
+      dialog.querySelector("[data-like-description]")!.textContent = button.dataset.likeDescription ?? "";
+      dialog.querySelector("[data-like-icon]")!.replaceChildren(template.content.cloneNode(true));
+      opener = button;
+      grid.inert = true;
+      dialog.hidden = false;
+      closeButton.focus({ preventScroll: true });
+    });
+  });
+
+  closeButton.addEventListener("click", () => close());
+  document.addEventListener("keydown", event => {
+    if (!dialog.hidden && event.key === "Escape") close();
+  });
+  document.addEventListener("click", event => {
+    if (dialog.hidden || !(event.target instanceof Element)) return;
+    if (!event.target.closest("[data-like-button], .like-modal__card")) {
+      close(!event.target.closest("a, button, input"));
+    }
+  });
 </script>
 
-<style>
-  .likes {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  /* 上の「＋」のボタンと線の位置が揃うよう、同じくマスの内側に線を引く */
-  .likes > :nth-child(-n + 6):not(:nth-child(3n)) {
-    border-right: 2px solid var(--navy);
-  }
-  .likes > :nth-child(-n + 3) {
-    border-bottom: 2px solid var(--navy);
-  }
-  .likes__heading {
-    display: grid;
-    place-content: center;
-    text-align: center;
-    font-size: 22px;
-    font-weight: 900;
-    line-height: 1.3;
-  }
-  small {
-    font-size: 13px;
-    font-weight: 500;
-  }
-  [data-like] {
-    position: relative;
-    aspect-ratio: 1;
-    overflow: hidden;
-    background: #fff;
-  }
-  [data-like] img {
-    position: absolute;
-    max-width: none;
-    transition: transform 0.25s;
-  }
-  [data-like]:hover img {
-    transform: scale(1.06);
-  }
-  b {
-    position: absolute;
-    bottom: 7px;
-    left: 7px;
-    padding: 5px 9px;
-    background: var(--navy);
-    border-radius: 99px;
-    color: #fff;
-    font-size: 12px;
-    line-height: 1;
-  }
-  .detail {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    padding: 24px;
-    background: var(--mist);
-    color: var(--ink);
-  }
-  .detail[hidden] {
-    display: none;
-  }
-  .detail img {
-    width: 38%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  strong {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 26px;
-    font-weight: 900;
-    line-height: 1.3;
-  }
-  .detail p {
-    font-size: 14px;
-  }
-  [data-like-close] {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    padding: 6px 13px;
-    background: var(--ink);
-    border-radius: 99px;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
+<style is:global>
+  .likes-stage {
+    @apply relative;
   }
 
-  @media (min-width: 1024px) {
-    /* 「＋」のボタンの列をそのまま使う */
-    .likes {
-      grid-column: 1 / -1;
-      grid-template-columns: subgrid;
-    }
+  .likes-grid {
+    @apply grid grid-cols-3 gap-1.5;
+  }
+
+  .like-tile {
+    @apply relative grid w-full aspect-square place-items-center rounded-lg bg-white;
+  }
+
+  button.like-tile:hover {
+    transform: translateY(-4px);
+  }
+
+  .like-tile__art {
+    @apply pointer-events-none absolute inset-0 overflow-hidden rounded-lg;
+  }
+
+  .like-tile__image {
+    @apply pointer-events-none absolute max-w-none select-none;
+    transition: transform 0.2s ease;
+  }
+
+  button.like-tile:hover .like-tile__image  {
+    transform: scale(1.2) rotate(-4deg);
+  }
+
+  .like-tile__action {
+    @apply absolute bottom-2.5 right-2.5 grid h-5 w-5 lg:h-8 lg:w-8 place-items-center rounded-full bg-accentNavy text-white transition-all;
+  }
+
+  .like-tile__action-icon {
+    @apply h-4 w-4 lg:h-5 lg:w-5;
+  }
+
+  .like-tile__tooltip {
+    @apply pointer-events-none absolute left-2 top-2 whitespace-nowrap rounded-full bg-accentNavy px-3 py-1 text-base font-bold text-white opacity-0 shadow-[6px_6px_0_rgba(26,26,26,0.08)] md:block;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  button.like-tile:hover .like-tile__tooltip {
+    opacity: 1;
+  }
+
+  button.like-tile:hover .like-tile__action {
+    transform: translateY(-1px) scale(1.5);
+  }
+
+  .like-modal {
+    @apply absolute bottom-0 inset-0 z-30 grid place-items-center;
+  }
+
+  .like-modal[hidden] {
+    display: none;
+  }
+
+  .like-modal__card {
+    @apply pointer-events-auto absolute bottom-[8%] w-full min-h-[16rem] rounded-[2rem] border-[3px] border-ink bg-white px-10 pb-8 pt-16 text-center;
+    box-shadow: 18px 18px 0 rgba(26, 26, 26, 0.15);
+    animation: like-bounce-in 0.7s both;
+  }
+
+  .like-modal__close {
+    @apply absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full bg-accentNavy text-white;
+  }
+
+  .like-modal__close-icon {
+    @apply h-5 w-5;
+  }
+
+  .like-modal__art-layer {
+    @apply pointer-events-none absolute top-0 bottom-0 inset-0 z-0 h-[80%] my-auto sm:h-auto;
+  }
+
+  .like-modal__title {
+    @apply relative z-10 mt-5 font-display text-2xl font-black text-ink md:text-4xl;
+  }
+
+  .like-modal__description {
+    @apply relative z-10 mx-auto mt-4 max-w-2xl text-sm leading-6 font-bold text-ink md:text-base;
+  }
+
+  .like-modal__art {
+    @apply absolute max-w-none select-none;
+  }
+
+
+  .like-heading { background: transparent; }
+  .like-heading__title { @apply text-2xl font-black tracking-wide text-center; }
+  .like-heading__subtitle { @apply pt-1 block text-center text-sm font-medium; }
+  button.like-tile { transition: transform 0.2s ease-out; }
+  .like-tile:focus-visible .like-tile__tooltip { opacity: 1; }
+  .like-modal__art-layer { margin-inline: 7%; }
+  @keyframes like-bounce-in {
+    0%,60%,75%,90%,100% { animation-timing-function: cubic-bezier(.215,.61,.355,1); }
+    0% { opacity: 0; transform: translateY(-3000px) scaleY(3); }
+    60% { opacity: 1; transform: translateY(25px) scaleY(.9); }
+    75% { transform: translateY(-10px) scaleY(.95); }
+    90% { transform: translateY(5px) scaleY(.985); }
+    100% { transform: none; }
   }
 </style>

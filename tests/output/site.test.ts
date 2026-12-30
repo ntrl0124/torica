@@ -45,6 +45,7 @@ test("SNSが決めた順に並び、ボタンとコピーがある", () => {
     "booth",
     "note",
     "YouTube",
+    "twitch",
     "X",
     "mixi2",
   ]);

@@ -1,243 +1,52 @@
 ---
 import type { Work } from "../data/works";
-import { pickVideo } from "../lib/works";
-import GenreIcon from "./GenreIcon.astro";
-
-interface Props {
-  works: Work[];
-  label: string;
-}
-
+interface Props { works: Work[]; label: string }
 const { works, label } = Astro.props;
+const labels = { app:"APP", web:"WEB", video:"MOVIE", lyrics:"LYRICS", graphic: "GRAPHIC" };
 ---
-
-<ul class="works" data-works-list aria-label={label}>
-  {
-    works.map((work) => {
-      const video = pickVideo(work);
-      return (
-        <li
-          class="work"
-          style={`--work-color:${work.color};--work-text:${work.textColor === "dark" ? "#1A1A1A" : "#fff"}`}
-          data-work-row
-          data-color={work.color}
-          data-image={work.imageSrc}
-          data-video={video?.src}
-          data-orientation={video?.orientation}
-        >
-          <span class="work__image">
-            <img src={work.imageSrc} alt="" />
-          </span>
-          <div class="work__text">
-            <h2>
-              <a class="work__link" href={work.href} target="_blank" rel="noopener noreferrer">
-                {work.title}
-              </a>
-            </h2>
-            <p>
-              <b>【{work.kind}】</b>
-              {work.summary}
-            </p>
-            {work.extraLink && (
-              <a class="work__extra" href={work.extraLink.href} target="_blank" rel="noopener noreferrer">
-                {work.extraLink.label}
-              </a>
-            )}
-          </div>
-          <span class="work__icons">
-            {work.genres.map((genre) => <GenreIcon genre={genre} />)}
-          </span>
-        </li>
-      );
-    })
-  }
+<ul aria-label={label}>
+  {works.map(work => (
+    <li>
+      <div class="genre">{work.genres.map(g => <span>{labels[g]}</span>)}</div>
+      <div class="info">
+        <h2><a href={work.href} target="_blank" rel="noopener noreferrer">{work.title}</a></h2>
+        <p>【{work.kind}】{work.summary}</p>
+        {work.extraLink && <a class="extra" href={work.extraLink.href} target="_blank" rel="noopener noreferrer">{work.extraLink.label}</a>}
+      </div>
+      <div class="thumb"><img src={work.imageSrc} alt="" loading="lazy" /></div>
+    </li>
+  ))}
 </ul>
-
-<script>
-  import { announceSelection } from "../lib/work-selection";
-
-  const lists = document.querySelectorAll<HTMLElement>("[data-works-list]");
-  const stage = document.querySelector<HTMLElement>("[data-stage]");
-  const rows = [...document.querySelectorAll<HTMLElement>("[data-work-row]")];
-  const narrow = matchMedia("(max-width: 1023px)");
-  let current: HTMLElement | null = null;
-
-  function select(row: HTMLElement | null) {
-    if (row === current) return;
-    current?.classList.remove("is-selected");
-    row?.classList.add("is-selected");
-    current = row;
-    announceSelection(
-      row && {
-        color: row.dataset.color ?? "",
-        imageSrc: row.dataset.image ?? "",
-        videoSrc: row.dataset.video ?? null,
-        orientation: row.dataset.orientation === "portrait" ? "portrait" : "landscape",
-      },
-    );
-  }
-
-  /** スマホでは、ステージのすぐ下に来た行を選ぶ */
-  function selectByScroll() {
-    if (!narrow.matches || !stage) return;
-    const line = stage.getBoundingClientRect().bottom + 46;
-    const row = rows.find((item) => {
-      const box = item.getBoundingClientRect();
-      return box.top <= line && box.bottom > line;
-    });
-    select(window.scrollY < 24 ? null : (row ?? null));
-  }
-
-  // 演出の直後は、文鳥を抱えた姿を見せたい。カーソルが初めから一覧の上にあっても、
-  // 少し待ったうえで、実際に動かされるまでは紹介を始めない
-  const HOLD = 700;
-  let openedAt = -HOLD;
-  let resting: { x: number; y: number } | null = null;
-  let armed = false;
-
-  document.addEventListener("opening:end", () => {
-    openedAt = performance.now();
-  });
-  document.addEventListener("mousemove", (event) => {
-    if (armed) return;
-    const waiting =
-      document.documentElement.classList.contains("is-opening") ||
-      performance.now() - openedAt < HOLD;
-    if (waiting || !resting) {
-      resting = { x: event.clientX, y: event.clientY };
-      return;
-    }
-    if (Math.hypot(event.clientX - resting.x, event.clientY - resting.y) < 4) return;
-    armed = true;
-    const row = (event.target as Element).closest<HTMLElement>("[data-work-row]");
-    if (row && !narrow.matches) select(row);
-  });
-
-  for (const row of rows) {
-    row.addEventListener("mouseenter", () => {
-      if (armed && !narrow.matches) select(row);
-    });
-    row.addEventListener("focusin", () => {
-      if (!narrow.matches) select(row);
-    });
-  }
-  /** 移った先も一覧の中なら、選択はそのまま次の行に引き継ぐ */
-  const deselectOutside = (event: MouseEvent | FocusEvent) => {
-    const next = event.relatedTarget;
-    if (next instanceof Element && next.closest("[data-works-list]")) return;
-    if (!narrow.matches) select(null);
-  };
-  for (const list of lists) {
-    list.addEventListener("mouseleave", deselectOutside);
-    list.addEventListener("focusout", deselectOutside);
-  }
-  narrow.addEventListener("change", () => select(null));
-  window.addEventListener("scroll", selectByScroll, { passive: true });
-</script>
-
 <style>
-  .work {
-    position: relative;
-    display: grid;
-    grid-template-columns: clamp(130px, 13vw, 200px) minmax(0, 1fr) auto;
-    align-items: center;
-    border-bottom: 2px solid var(--ink);
-    /* 色はフェードさせない。行を移るたびに薄い色が挟まり、ちらついて見えるため */
+  li { position:relative; display:grid; grid-template-columns:clamp(42px,4vw,72px) 1fr 36%; align-items:center; border-bottom:2px solid; border-color:var(--ink); }
+  .genre { display:flex; flex-direction:column; white-space:nowrap; justify-content:center; align-items:center; align-self:stretch; gap:3px; border-right:2px solid; font-size:clamp(13px,1vw,18px); font-weight:900; line-height:1; }
+  .genre span { writing-mode:vertical-rl; }
+  .genre span:nth-child(n+2)::before { content: "/"; padding-inline: .1em .2em }
+  .info { padding:clamp(8px,1vw,18px) 1.6vw; overflow-wrap:anywhere; }
+  h2 { font-size:clamp(20px,2vw,40px); font-weight:900; line-height:1.3; }
+  h2 a::after { content:""; position:absolute; inset:0; z-index:1; }
+  p,.extra { margin-top:6px; font-size:clamp(13px,1vw,18px); line-height:1.55; }
+  .extra { position:relative; z-index:2; text-decoration:underline; }
+  .thumb { overflow:hidden; aspect-ratio:16/9; border-left:2px solid; }
+  img { width:100%; height:100%; object-fit:cover; transition:transform .35s; }
+  li:focus-within { background:var(--ink); color:var(--ivory); }
+  @media(hover:hover) {
+    li:hover { background:var(--ink); color:var(--ivory); }
+    li:hover img { transform:scale(1.08); }
   }
-  .work__icons {
-    display: flex;
-    gap: 8px;
-    padding-right: 28px;
+  @media(max-width: 640px) {
+    li { grid-template-columns:1fr 35%; grid-template-rows:auto auto; }
+    .genre { flex-direction:row; justify-content:start; align-self:end; padding:8px 12px 0; border:none; font-size:10px; }
+    .genre span { writing-mode:horizontal-tb; border:1px solid; padding:3px 5px; }
+    .info { padding:4px 12px 8px; align-self:start; }
+    .thumb { grid-area:1/2/3/3; aspect-ratio:1; }
+    h2 { font-size:17px; }
+    p,.extra { font-size:12px; line-height:1.4; margin-top:4px; }
   }
-  .work__text {
-    padding: 11px 12px 11px 22px;
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  h2 {
-    font-size: clamp(24px, 2.7vw, 42px);
-    font-weight: 900;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
-  }
-  /* 行のどこを押しても、作品のリンクが開く */
-  .work__link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .work__link:focus-visible {
-    outline: none;
-  }
-  .work:has(.work__link:focus-visible) {
-    outline: 4px solid var(--ink);
-    outline-offset: -6px;
-  }
-  p {
-    margin-top: 5px;
-    font-size: 13px;
-    line-height: 1.55;
-  }
-  b {
-    font-weight: 700;
-  }
-  .work__extra {
-    position: relative;
-    z-index: 1;
-    display: inline-block;
-    margin-top: 4px;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .work__image {
-    display: grid;
-    align-self: stretch;
-    overflow: hidden;
-    border-right: 2px solid var(--ink);
-  }
-  .work__image img {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .work.is-selected {
-    background: var(--work-color);
-    color: var(--work-text);
-  }
-  .work.is-selected .work__image img {
-    transform: scale(1.08);
-  }
-  .work.is-selected .work__text {
-    transform: translateX(10px);
-  }
-
-  @media (max-width: 1023px) {
-    .work {
-      grid-template-columns: 32% minmax(0, 1fr) auto;
-    }
-    .work__icons {
-      gap: 4px;
-      padding-right: 10px;
-    }
-    .work__icons :global(svg) {
-      width: 24px;
-      height: 24px;
-    }
-    .work__text {
-      padding: 12px 6px 12px 12px;
-    }
-    h2 {
-      font-size: 21px;
-    }
-    p {
-      font-size: 12px;
-    }
-    /* 下に続くプロフィールの罫線と重ねない */
-    .works:last-child .work:last-child {
-      border-bottom: 0;
-    }
+  @media(max-width: 360px) {
+    li:has(.extra) { grid-template-columns:1fr 40%; }
+    .info { padding:3px 8px 5px; }
+    .genre { padding:5px 8px 0; }
+    h2 { font-size:15px; }
   }
 </style>

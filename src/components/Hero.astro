@@ -1,0 +1,99 @@
+---
+const { copy } = Astro.props;
+const update = { date: "2026-12-30", message: "サイトをリニューアルしました！" };
+---
+<header>
+  <div id="art" aria-hidden="true"></div>
+  <div class="title"><h1>TORICA</h1></div>
+  <div class="bird">
+    <div class="news"><time datetime={update.date}>{update.date.replaceAll("-", ".")}</time>{update.message}</div>
+    <button type="button" class="jump" aria-label="文鳥を跳ねさせる">
+      <img src="/avatar/buncho.webp" alt="" fetchpriority="high" />
+    </button>
+  </div>
+</header>
+<script>
+  import { start } from "../lib/form-lab";
+  const art = document.getElementById("art")!;
+  import("p5").then(({default: P5}) => start(P5, art));
+
+  const button = document.querySelector<HTMLButtonElement>(".jump")!;
+  const bird = button.querySelector("img")!;
+  const news = document.querySelector<HTMLElement>(".bird .news")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let jump: Animation | undefined;
+  button.addEventListener("click", () => {
+    if (reduced.matches || jump?.playState === "running") return;
+    const timing = { duration: 660, easing: "linear" };
+    jump = bird.animate([
+      { transform: "none", easing: "ease-in" },
+      { offset: .16, transform: "scale(1.14,.79)", easing: "ease-out" },
+      { offset: .47, transform: "translateY(-43%) scale(.96,1.04)", easing: "ease-in" },
+      { offset: .76, transform: "scale(1.12,.84)", easing: "ease-out" },
+      { offset: .9, transform: "scale(.97,1.04)" },
+      { transform: "none" }
+    ], timing);
+    // 吹き出しも少し持ち上げ、跳んだ頭が文字に重ならないようにする。
+    news.animate([
+      { translate: "0 0", offset: .16, easing: "ease-out" },
+      { translate: "0 -" + bird.clientHeight * .42 + "px", offset: .47, easing: "ease-in" },
+      { translate: "0 0", offset: .76 }
+    ], timing);
+  });
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) {
+      jump?.cancel();
+      news.getAnimations().forEach(animation => animation.cancel());
+    }
+  });
+</script>
+<style>
+  header { position:relative; aspect-ratio:1100/410; border-bottom:2px solid; overflow:hidden; }
+  #art { position:absolute; inset:0; background:var(--navy); }
+  #art :global(canvas) { width:100% !important; height:100% !important; }
+  .title,.bird { position:absolute; bottom:6%; }
+  .title { left: 0; bottom: 0; font-weight:900; background: var(--ivory); width: 100%; padding: .5em; }
+  p,h1 { width:fit-content; }
+  p { font-size:2vw; padding:.1em .5em; }
+  h1 { font-size:9vw; letter-spacing:-.055em; line-height:1; color: var(--navy) }
+  .bird { right:4%; }
+  .jump { display:block; cursor:pointer; border-radius:50%; transform-origin:50% 100%; }
+  img { width:14vw; transform-origin:50% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .jump { animation: arrive 1.18s .08s backwards; }
+    img { animation: mochi 6s 1.6s infinite; }
+    .news { transform-origin:80% 100%; animation: speak .38s 1.26s backwards; }
+  }
+  @keyframes arrive {
+    0% { transform:translateY(145%); animation-timing-function:ease-out; }
+    28% { transform:translateY(-42%) scale(.94,1.07); animation-timing-function:ease-in; }
+    48% { transform:scale(1.15,.78); animation-timing-function:ease-out; }
+    65% { transform:translateY(-23%) scale(.97,1.04); animation-timing-function:ease-in; }
+    79% { transform:scale(1.09,.88); }
+    90% { transform:translateY(-6%); }
+    96% { transform:scale(1.03,.96); }
+    100% { transform:none; }
+  }
+  @keyframes mochi {
+    0%, 80%, 100% { transform:none; }
+    84% { transform:scale(1.09,.86); }
+    88% { transform:scale(.96,1.06); }
+    92% { transform:scale(1.055,.92); }
+    96% { transform:scale(.985,1.02); }
+  }
+  @keyframes speak {
+    0% { opacity:0; transform:scale(.3); }
+    65% { opacity:1; transform:scale(1.06); }
+    100% { transform:none; }
+  }
+  .news { position:absolute; bottom:110%; right:25%; width:max-content; max-width:32vw; background:white; border:3px solid; border-radius:1.5em; padding:.7em 1.3em; font-size:clamp(13px,1.18vw,24px); font-weight:800; line-height:1.45; }
+  .news::after { content:""; position:absolute; bottom:-.55em; right:18%; width:1em; height:1em; transform:rotate(45deg); background:white; border:solid; border-width:0 3px 3px 0; }
+  time { display:block; font-size:.85em; }
+  @media(max-width: 640px) {
+    header { aspect-ratio:4/3; }
+    p { font-size:3.8vw; }
+    h1 { font-size:15vw; }
+    img { width:26vw; }
+    .news { bottom:118%; max-width:64vw; font-size:3.4vw; }
+  }
+</style>

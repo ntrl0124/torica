@@ -12,7 +12,7 @@ export type ProfileData = {
 
 export const profile: ProfileData = {
   copy: "ひとくちサイズの便利を。",
-  name: "TORICA（トリカ／いにし）",
+  name: "TORICA／いにし",
   intro:
     "道産子。文鳥と一緒に暮らしています。\nデザインがちょっとわかるフロントエンドエンジニア。\n自作ツール、ロゴ、イラスト、モーショングラフィック、作詞など。趣味でも色々つくります。",
   sections: [
@@ -23,7 +23,7 @@ export const profile: ProfileData = {
         "CSS",
         "TypeScript",
         "JavaScript",
-        "JQuery",
+        "jQuery",
         "React",
         "WordPress",
         "Photoshop",

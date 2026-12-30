@@ -1,19 +1,46 @@
 export type LinkItem = {
   label: string;
   href: string;
-  /** 省略すると、名前を文字で表示する */
-  iconSrc?: string;
-  tone?: "dark";
+  iconSrc: string;
 };
 
 /** 書いた順に表示する */
 export const links: LinkItem[] = [
-  { label: "GitHub", href: "https://github.com/ntrl0124", iconSrc: "/images/github-logo.svg" },
-  { label: "booth", href: "https://torica.booth.pm/" },
-  { label: "note", href: "https://note.com/torica" },
-  { label: "YouTube", href: "https://www.youtube.com/@inishi--torica" },
-  { label: "X", href: "https://x.com/torica124nishi", iconSrc: "/images/x-logo.svg", tone: "dark" },
-  { label: "mixi2", href: "https://mixi.social/@nishi124", iconSrc: "/images/mixi2-logo.png" },
+  {
+    label: "booth",
+    iconSrc: "/images/booth.svg",
+    href: "https://torica.booth.pm/",
+  },
+  {
+    label: "note",
+    iconSrc: "/images/note.svg",
+    href: "https://note.com/torica",
+  },
+  {
+    label: "YouTube",
+    iconSrc: "/images/youtube.svg",
+    href: "https://www.youtube.com/@inishi--torica",
+  },
+  {
+    label: "twitch",
+    iconSrc: "/images/twitch.svg",
+    href: "https://www.twitch.tv/sansa_westin",
+  },
+  {
+    label: "X",
+    iconSrc: "/images/x-logo.svg",
+    href: "https://x.com/torica124nishi",
+  },
+  {
+    label: "mixi2",
+    iconSrc: "/images/mixi2-logo.png",
+    href: "https://mixi.social/@nishi124",
+  },
+  {
+    label: "GitHub",
+    iconSrc: "/images/github-logo.svg",
+    href: "https://github.com/ntrl0124",
+  }
 ];
 
 /** GoogleフォームのURL。公開前に必ず設定する（空の間、ボタンは表示されるが押しても移動しない） */

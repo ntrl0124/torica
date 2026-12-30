@@ -51,6 +51,6 @@ export const likes: LikeItem[] = [
       "友達に誘われて10年以上続けてます。大好きなMMOです。",
     imageSrc: "/images/likes-alpha.svg",
     tileImageStyle: "width: 120%; left: 5%; top: 5%;",
-    modalImageStyle: "width: 26%; left: -10%; bottom: -8%; transform: rotate(-10deg);",
+    modalImageStyle: "width: 26%; left: -4%; top: -16%; transform: rotate(-10deg);",
   },
 ];

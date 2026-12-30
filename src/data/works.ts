@@ -1,4 +1,4 @@
-export type Genre = "app" | "web" | "words" | "video";
+export type Genre = "app" | "web" | "lyrics" | "video" | "graphic";
 
 export type WorkVideo = {
   src: string;
@@ -80,7 +80,7 @@ export const works: Work[] = [
   {
     slug: "rokumeirock",
     title: "ロクメイロック",
-    genres: ["words", "video"],
+    genres: ["video", "lyrics" ],
     kind: "作詞・MV制作",
     summary: "池崎エリィ オリジナルソング",
     color: "#F6CF2E",
@@ -93,7 +93,7 @@ export const works: Work[] = [
   {
     slug: "voyager",
     title: "Voyager",
-    genres: ["words"],
+    genres: ["lyrics"],
     kind: "作詞",
     summary: "ヴォイドレウァール オリジナルソング",
     color: "#0E6F73",
@@ -105,7 +105,7 @@ export const works: Work[] = [
   {
     slug: "umi-to-yutori-to",
     title: "うみとゆとりと",
-    genres: ["words"],
+    genres: ["lyrics", "graphic"],
     kind: "作詞・作字",
     summary: "碧海ゆとり オリジナルソング",
     color: "#45CBDD",

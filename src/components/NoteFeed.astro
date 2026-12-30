@@ -12,7 +12,6 @@ const { entries } = Astro.props;
 {
   entries.length > 0 && (
     <section class="note" aria-labelledby="note-heading">
-      <h2 id="note-heading"><UiIcon name="note" size={24} />note</h2>
       <ul>
         {entries.map((entry) => (
           <li>
@@ -23,6 +22,7 @@ const { entries } = Astro.props;
           </li>
         ))}
       </ul>
+      <h2 id="note-heading"><UiIcon name="note" size={24} />note</h2>
     </section>
   )
 }
@@ -30,15 +30,15 @@ const { entries } = Astro.props;
 <style>
   .note {
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    border-bottom: 2px solid var(--ink);
+    --note-heading: 64px;
+    grid-template-columns: minmax(0, 1fr) var(--note-heading);
   }
   h2 {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border-right: 2px solid var(--ink);
+    border-left: 2px solid var(--ink);
     font-size: 24px;
     font-weight: 900;
     line-height: 1;
@@ -49,9 +49,14 @@ const { entries } = Astro.props;
   }
   a {
     display: flex;
-    gap: 18px;
-    padding: 14px 28px 14px 20px;
+    flex-direction: column; gap: 2px;
+    padding: 14px 35px 14px 28px;
     font-size: 14px;
+    line-height: 1.5;
+  }
+  li:last-child a {
+    padding-right: calc(116px - var(--note-heading));
+    min-height: calc(var(--portrait-rise) + 8px);
   }
   a:hover {
     background: var(--ink);
@@ -67,7 +72,7 @@ const { entries } = Astro.props;
 
   @media (max-width: 1023px) {
     .note {
-      grid-template-columns: 48px minmax(0, 1fr);
+      --note-heading: 48px;
     }
     h2 {
       font-size: 20px;
@@ -75,7 +80,7 @@ const { entries } = Astro.props;
     a {
       flex-direction: column;
       gap: 2px;
-      padding: 12px 18px 12px 14px;
+      padding: 12px 18px;
     }
   }
 </style>

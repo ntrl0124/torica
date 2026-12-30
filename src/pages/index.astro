@@ -1,8 +1,8 @@
 ---
 import NoteFeed from "../components/NoteFeed.astro";
-import Opening from "../components/Opening.astro";
+import Hero from "../components/Hero.astro";
 import Profile from "../components/Profile.astro";
-import Stage from "../components/Stage.astro";
+
 import WorksList from "../components/WorksList.astro";
 import { likes } from "../data/likes";
 import { contactHref, links, noteFeedUrl, supportHref } from "../data/links";
@@ -20,8 +20,6 @@ const ogImageUrl = new URL("/images/main-visual.png", siteUrl).toString();
 
 // 許可待ちの作品は、開発サーバーでだけ確認できる
 const visibleWorks = getVisibleWorks(works, { includePending: import.meta.env.DEV });
-const mainWorks = visibleWorks.filter((work) => !work.minor);
-const minorWorks = visibleWorks.filter((work) => work.minor);
 const noteEntries = await fetchNoteEntries(noteFeedUrl);
 ---
 
@@ -53,92 +51,51 @@ const noteEntries = await fetchNoteEntries(noteFeedUrl);
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800;900&family=M+PLUS+1p:wght@400;500;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      document.documentElement.classList.add("js");
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("is-opening");
-        setTimeout(() => document.documentElement.classList.remove("is-opening"), 5000);
-      }
-    </script>
+    <script is:inline>document.documentElement.classList.add("js")</script>
   </head>
   <body>
-    <Opening copy={profile.copy} />
+    <Hero copy={profile.copy} />
     <div class="page">
-      <main class="left">
-        <header class="masthead">
-          <h1><img src="/images/favicon.svg" alt="" />{siteTitle}</h1>
-        </header>
-        <WorksList works={mainWorks} label="つくったもの" />
+      <main><WorksList works={visibleWorks} label="つくったもの" /></main>
+      <div class="rail" aria-hidden="true">
+        <div class="track">{Array.from({length: 16}, () => <span>TORICA</span>)}</div>
+      </div>
+      <aside aria-label="プロフィール">
         <NoteFeed entries={noteEntries} />
-        {minorWorks.length > 0 && <WorksList works={minorWorks} label="そのほかのつくったもの" />}
-      </main>
-      <aside class="right" data-scroll-pane aria-label="プロフィール">
-        <Stage />
-        <Profile
-          profile={profile}
-          links={links}
-          likes={likes}
-          contactHref={contactHref}
-          supportHref={supportHref}
-        />
+        <Profile {profile} {links} {likes} {contactHref} {supportHref} />
       </aside>
     </div>
+    <footer>© 2026 TORICA／INISHI</footer>
+    <script>
+      const aside = document.querySelector("aside")!;
+      new ResizeObserver(() => {
+        aside.style.setProperty("--height", aside.offsetHeight + "px");
+      }).observe(aside);
+    </script>
   </body>
 </html>
-
 <style>
-  .page {
-    display: grid;
-    grid-template-columns: minmax(0, 1.72fr) minmax(340px, 1fr);
-    height: 100vh;
+  .page { display:grid; grid-template-columns:minmax(0,1fr) 5vw max(360px,31vw); }
+  aside { --portrait-rise: 54px; align-self:start; position:sticky; top:min(0px, calc(100dvh - var(--height, 0px))); }
+  footer {
+    position: relative;
+    /* 各カラムの下罫線に重ねて、ページ全幅を1本の線で閉じる */
+    margin-top: -2px;
+    border-top: 2px solid var(--ink);
+    padding: 16px 22px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: right;
   }
-  .left,
-  .right {
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .left {
-    border-right: 2px solid var(--ink);
-  }
-  .right {
-    background: var(--navy);
-  }
-  .masthead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 28px;
-    border-bottom: 2px solid var(--ink);
-  }
-  h1 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 30px;
-    font-weight: 900;
-    line-height: 1;
-  }
-  h1 img {
-    height: 30px;
-  }
-  .masthead p {
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  @media (max-width: 1023px) {
-    .page {
-      display: flex;
-      flex-direction: column;
-      height: auto;
-    }
-    .left,
-    .right {
-      display: contents;
-    }
-    .masthead {
-      order: -2;
-      padding: 14px 18px;
-    }
+  .rail { border-inline:2px solid; }
+  .track { position:sticky; top:0; height:100dvh; overflow:hidden; font-size:5vw; line-height:.95; font-weight:900; letter-spacing:-.055em; color: #fff; background: var(--navy); }
+  .track span { display:block; writing-mode:vertical-rl; padding-bottom:.45em; animation:up 6s linear infinite; }
+  @keyframes up { to { transform:translateY(-100%); } }
+  @keyframes left { to { transform:translateX(-100%); } }
+  @media(max-width: 959px) {
+    .page,aside { display:block; position:static; }
+    .rail { border:0; }
+    .track { display:flex; height:auto; font-size:40px; }
+    .track span { writing-mode:horizontal-tb; padding:0 .5em 0 0; animation-name:left; }
   }
 </style>
