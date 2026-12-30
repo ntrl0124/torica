@@ -56,8 +56,8 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
   p,h1 { width:fit-content; }
   p { font-size:2vw; padding:.1em .5em; }
   h1 { font-size:9vw; letter-spacing:-.055em; line-height:1; color: var(--navy) }
-  .bird { right:4%; }
-  .jump { display:block; cursor:pointer; border-radius:50%; transform-origin:50% 100%; }
+  .bird { right:4%;}
+  .jump { display:block; cursor:pointer; border-radius:50%; transform-origin:50% 100%; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15));  }
   img { width:14vw; transform-origin:50% 100%; }
   @media (prefers-reduced-motion: no-preference) {
     .jump { animation: arrive 1.18s .08s backwards; }
@@ -86,9 +86,9 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
     65% { opacity:1; transform:scale(1.06); }
     100% { transform:none; }
   }
-  .news { position:absolute; bottom:110%; right:25%; width:max-content; max-width:32vw; background:white; border:3px solid; border-radius:1.5em; padding:.7em 1.3em; font-size:clamp(13px,1.18vw,24px); font-weight:800; line-height:1.45; }
-  .news::after { content:""; position:absolute; bottom:-.55em; right:18%; width:1em; height:1em; transform:rotate(45deg); background:white; border:solid; border-width:0 3px 3px 0; }
-  time { display:block; font-size:.85em; }
+  .news { position:absolute; bottom:110%; right:25%; width: max-content; max-width: 18vw; display: grid; place-content: center; background:white; border-radius: 49% 51% 52% 48% / 52% 54% 46% 48%; padding:.7em 1.5em; font-size:clamp(13px,1.18vw,24px); font-weight:800; line-height:1.45; aspect-ratio: 45 / 30; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15)); }
+  .news::after { content:""; position:absolute; bottom:-1.5em; left:40%;   width: 2em; height: 3em; background: white; clip-path: polygon(0 0, 100% 0%, 50% 100%); transform: rotate(-30deg); }
+  time { display:block; font-size:.85em; padding-bottom: 0.5em; }
   @media(max-width: 640px) {
     header { aspect-ratio:4/3; }
     p { font-size:3.8vw; }

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { links } from "../../src/data/links.ts";
 import { works } from "../../src/data/works.ts";
 
 const html = readFileSync("dist/index.html", "utf8");
@@ -39,17 +38,24 @@ test("公開する作品の画像と動画がそろっている", () => {
   }
 });
 
-test("SNSが決めた順に並び、ボタンとコピーがある", () => {
-  assert.deepEqual(links.map((link) => link.label), [
-    "GitHub",
+test("公開ページのSNSアイコンが決めた順に並ぶ", () => {
+  const sns = html.match(/<ul\b[^>]*aria-label="SNS"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(sns, "SNSの一覧が見つかりません");
+  const labels = [...sns.matchAll(/<a\b[^>]*aria-label="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(labels, [
     "booth",
     "note",
     "YouTube",
     "twitch",
     "X",
     "mixi2",
+    "GitHub",
   ]);
-  for (const text of ["ひとくちサイズの便利を。", "お問い合わせ", "ひとくち応援", "OFUSE"]) {
+});
+
+test("サイト名とお問い合わせ・応援ボタンがある", () => {
+  assert.match(html, /<h1\b[^>]*>TORICA<\/h1>/);
+  for (const text of ["お問い合わせ", "ひとくち応援", "OFUSE"]) {
     assert.ok(html.includes(text), text);
   }
   assert.ok(!html.includes("ひとくち応援する"));

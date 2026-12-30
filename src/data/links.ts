@@ -43,8 +43,8 @@ export const links: LinkItem[] = [
   }
 ];
 
-/** GoogleフォームのURL。公開前に必ず設定する（空の間、ボタンは表示されるが押しても移動しない） */
-export const contactHref = "";
+export const contactHref =
+  "https://docs.google.com/forms/d/e/1FAIpQLSdAoy4olZagnI9I0J-mCdsNf5cBNG5Aoag4iLjiczlJAc114w/viewform?usp=publish-editor";
 
 export const supportHref = "https://ofuse.me/torica124nishi";
 

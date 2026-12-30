@@ -201,7 +201,7 @@ const { likes } = Astro.props;
 
   .like-modal__card {
     @apply pointer-events-auto absolute bottom-[8%] w-full min-h-[16rem] rounded-[2rem] border-[3px] border-ink bg-white px-10 pb-8 pt-16 text-center;
-    box-shadow: 18px 18px 0 rgba(26, 26, 26, 0.15);
+    box-shadow: 9px 9px 0 rgba(26, 26, 26, 0.15);
     animation: like-bounce-in 0.7s both;
   }
 
@@ -232,7 +232,7 @@ const { likes } = Astro.props;
 
   .like-heading { background: transparent; }
   .like-heading__title { @apply text-2xl font-black tracking-wide text-center; }
-  .like-heading__subtitle { @apply pt-1 block text-center text-sm font-medium; }
+  .like-heading__subtitle { @apply block text-center text-sm font-medium; }
   button.like-tile { transition: transform 0.2s ease-out; }
   .like-tile:focus-visible .like-tile__tooltip { opacity: 1; }
   .like-modal__art-layer { margin-inline: 7%; }
