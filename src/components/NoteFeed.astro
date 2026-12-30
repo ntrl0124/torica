@@ -67,12 +67,7 @@ const { entries } = Astro.props;
 
   @media (max-width: 1023px) {
     .note {
-      position: relative;
-      z-index: 6;
       grid-template-columns: 48px minmax(0, 1fr);
-      /* 下に続くプロフィールの罫線と重ねない */
-      border-bottom: 0;
-      background: var(--ivory);
     }
     h2 {
       font-size: 20px;

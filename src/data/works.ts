@@ -31,6 +31,8 @@ export type Work = {
   /** false の間は、開発サーバーでだけ表示する */
   published: boolean;
   extraLink?: WorkExtraLink;
+  /** true なら、noteの新着より下に並べる */
+  minor?: boolean;
 };
 
 /** 書いた順に表示する */
@@ -129,6 +131,7 @@ export const works: Work[] = [
     capture: { src: "/works/moppyon.mp4", orientation: "landscape" },
     href: "https://moppyon-timer.torica.me/",
     published: true,
+    minor: true,
   },
   {
     slug: "twipip",
@@ -141,6 +144,7 @@ export const works: Work[] = [
     imageSrc: "/works/twipip.png",
     href: "https://chromewebstore.google.com/detail/twipip/ajpfniobijokjiehohenlfanjcnklbjp",
     published: true,
+    minor: true,
   },
   {
     slug: "portfolio-2022-2023",
@@ -154,5 +158,6 @@ export const works: Work[] = [
     capture: { src: "/works/old.mp4", orientation: "landscape" },
     href: "/old_portfolio/index.html",
     published: true,
+    minor: true,
   },
 ];

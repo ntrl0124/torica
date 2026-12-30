@@ -20,6 +20,8 @@ const ogImageUrl = new URL("/images/main-visual.png", siteUrl).toString();
 
 // 許可待ちの作品は、開発サーバーでだけ確認できる
 const visibleWorks = getVisibleWorks(works, { includePending: import.meta.env.DEV });
+const mainWorks = visibleWorks.filter((work) => !work.minor);
+const minorWorks = visibleWorks.filter((work) => work.minor);
 const noteEntries = await fetchNoteEntries(noteFeedUrl);
 ---
 
@@ -66,8 +68,9 @@ const noteEntries = await fetchNoteEntries(noteFeedUrl);
         <header class="masthead">
           <h1><img src="/images/favicon.svg" alt="" />{siteTitle}</h1>
         </header>
-        <WorksList works={visibleWorks} />
+        <WorksList works={mainWorks} label="つくったもの" />
         <NoteFeed entries={noteEntries} />
+        {minorWorks.length > 0 && <WorksList works={minorWorks} label="そのほかのつくったもの" />}
       </main>
       <aside class="right" data-scroll-pane aria-label="プロフィール">
         <Stage />

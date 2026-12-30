@@ -5,12 +5,13 @@ import GenreIcon from "./GenreIcon.astro";
 
 interface Props {
   works: Work[];
+  label: string;
 }
 
-const { works } = Astro.props;
+const { works, label } = Astro.props;
 ---
 
-<ul class="works" data-works-list aria-label="つくったもの">
+<ul class="works" data-works-list aria-label={label}>
   {
     works.map((work) => {
       const video = pickVideo(work);
@@ -55,7 +56,7 @@ const { works } = Astro.props;
 <script>
   import { announceSelection } from "../lib/work-selection";
 
-  const list = document.querySelector<HTMLElement>("[data-works-list]");
+  const lists = document.querySelectorAll<HTMLElement>("[data-works-list]");
   const stage = document.querySelector<HTMLElement>("[data-stage]");
   const rows = [...document.querySelectorAll<HTMLElement>("[data-work-row]")];
   const narrow = matchMedia("(max-width: 1023px)");
@@ -120,12 +121,16 @@ const { works } = Astro.props;
       if (!narrow.matches) select(row);
     });
   }
-  list?.addEventListener("mouseleave", () => {
+  /** 移った先も一覧の中なら、選択はそのまま次の行に引き継ぐ */
+  const deselectOutside = (event: MouseEvent | FocusEvent) => {
+    const next = event.relatedTarget;
+    if (next instanceof Element && next.closest("[data-works-list]")) return;
     if (!narrow.matches) select(null);
-  });
-  list?.addEventListener("focusout", (event) => {
-    if (!narrow.matches && !list.contains(event.relatedTarget as Node | null)) select(null);
-  });
+  };
+  for (const list of lists) {
+    list.addEventListener("mouseleave", deselectOutside);
+    list.addEventListener("focusout", deselectOutside);
+  }
   narrow.addEventListener("change", () => select(null));
   window.addEventListener("scroll", selectByScroll, { passive: true });
 </script>
@@ -173,7 +178,6 @@ const { works } = Astro.props;
     line-height: 1.55;
   }
   b {
-    display: block;
     font-weight: 700;
   }
   .work__extra {
@@ -230,6 +234,10 @@ const { works } = Astro.props;
     }
     p {
       font-size: 12px;
+    }
+    /* 下に続くプロフィールの罫線と重ねない */
+    .works:last-child .work:last-child {
+      border-bottom: 0;
     }
   }
 </style>
