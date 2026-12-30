@@ -85,7 +85,7 @@ export const works: Work[] = [
     summary: "池崎エリィ オリジナルソング",
     color: "#F6CF2E",
     textColor: "dark",
-    imageSrc: "/works/rokumeirock.jpg",
+    imageSrc: "/works/rokumeirock.webp",
     movie: { src: "/works/rokumeirock-movie.mp4", orientation: "landscape" },
     href: "https://www.youtube.com/watch?v=AGIX0W1o6y4",
     published: true,
