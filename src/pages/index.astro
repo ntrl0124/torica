@@ -16,7 +16,8 @@ const siteTitle = "TORICA";
 const siteDescription = "つくることが好きな道産子フリーランス、TORICAのサイトです。Webサイト・イラスト・ロゴ・モーショングラフィック・自作ツールまで、幅広く制作しています。";
 const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://torica.me";
 const canonicalUrl = `${siteUrl}/`;
-const ogImageUrl = new URL("/images/main-visual.png", siteUrl).toString();
+const ogImageUrl = new URL("/images/torica-ogp.png", siteUrl).toString();
+const ogImageAlt = "カラフルな幾何学模様とTORICAのロゴ、白い文鳥";
 
 // 許可待ちの作品は、開発サーバーでだけ確認できる
 const visibleWorks = getVisibleWorks(works, { includePending: import.meta.env.DEV });
@@ -37,12 +38,15 @@ const noteEntries = await fetchNoteEntries(noteFeedUrl);
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:alt" content="TORICA のメインビジュアル" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={siteTitle} />
     <meta name="twitter:description" content={siteDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
