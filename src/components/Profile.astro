@@ -183,6 +183,9 @@ const { profile, links, likes, contactHref, supportHref } = Astro.props;
     align-items: center;
     gap: 10px;
     margin-right: -16px;
+    /* 頭は上にはみ出せるまま、動画の余白がページ幅を広げるのを防ぐ。 */
+    overflow-x: clip;
+    overflow-clip-margin: 5px;
   }
   .portrait {
     grid-area: 1 / 2;
