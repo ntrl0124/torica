@@ -19,7 +19,6 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
 
   const button = document.querySelector<HTMLButtonElement>(".jump")!;
   const bird = button.querySelector("img")!;
-  const news = document.querySelector<HTMLElement>(".bird .news")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let jump: Animation | undefined;
   button.addEventListener("click", () => {
@@ -33,17 +32,10 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
       { offset: .9, transform: "scale(.97,1.04)" },
       { transform: "none" }
     ], timing);
-    // 吹き出しも少し持ち上げ、跳んだ頭が文字に重ならないようにする。
-    news.animate([
-      { translate: "0 0", offset: .16, easing: "ease-out" },
-      { translate: "0 -" + bird.clientHeight * .42 + "px", offset: .47, easing: "ease-in" },
-      { translate: "0 0", offset: .76 }
-    ], timing);
   });
   reduced.addEventListener("change", () => {
     if (reduced.matches) {
       jump?.cancel();
-      news.getAnimations().forEach(animation => animation.cancel());
     }
   });
 </script>
@@ -57,7 +49,8 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
   p { font-size:2vw; padding:.1em .5em; }
   h1 { font-size:9vw; letter-spacing:-.055em; line-height:1; color: var(--navy) }
   .bird { right:4%;}
-  .jump { display:block; cursor:pointer; border-radius:50%; transform-origin:50% 100%; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15));  }
+  .news { z-index:1; }
+  .jump { position: relative; z-index: 2; display:block; cursor:pointer; border-radius:50%; transform-origin:50% 100%; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15));  }
   img { width:14vw; transform-origin:50% 100%; }
   @media (prefers-reduced-motion: no-preference) {
     .jump { animation: arrive 1.18s .08s backwards; }
@@ -86,7 +79,7 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
     65% { opacity:1; transform:scale(1.06); }
     100% { transform:none; }
   }
-  .news { position:absolute; bottom:110%; right:25%; width: max-content; max-width: 18vw; display: grid; place-content: center; background:white; border-radius: 49% 51% 52% 48% / 52% 54% 46% 48%; padding:.7em 1.5em; font-size:clamp(13px,1.18vw,24px); font-weight:800; line-height:1.45; aspect-ratio: 45 / 30; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15)); }
+  .news { position:absolute; bottom:110%; right:25%; width: max-content; max-width: 18vw; display: grid; place-content: center; background:white; border-radius: 49% 51% 52% 48% / 52% 54% 46% 48%; padding:1.5em .8em 1.5em 1.2em; font-size:clamp(13px,1.18vw,24px); font-weight:800; line-height:1.45; aspect-ratio: 45 / 30; filter: drop-shadow(5px 5px 0 rgba(26, 26, 26, 0.15)); }
   .news::after { content:""; position:absolute; bottom:-1.5em; left:40%;   width: 2em; height: 3em; background: white; clip-path: polygon(0 0, 100% 0%, 50% 100%); transform: rotate(-30deg); }
   time { display:block; font-size:.85em; padding-bottom: 0.5em; }
   @media(max-width: 640px) {
@@ -94,6 +87,8 @@ const update = { date: "2026-12-30", message: "サイトをリニューアルし
     p { font-size:3.8vw; }
     h1 { font-size:15vw; }
     img { width:26vw; }
-    .news { bottom:118%; max-width:64vw; font-size:3.4vw; }
+  }
+  @media(max-width: 720px) {
+    .news { bottom:118%; max-width:45vw; }
   }
 </style>
