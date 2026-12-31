@@ -222,7 +222,8 @@ const { likes } = Astro.props;
   }
 
   .like-modal__description {
-    @apply relative z-10 mx-auto mt-4 max-w-2xl text-sm leading-6 font-bold text-ink md:text-base;
+    @apply relative z-10 mx-auto mt-4 max-w-2xl leading-6 font-bold text-ink;
+    font-size: var(--body-font-size);
   }
 
   .like-modal__art {
