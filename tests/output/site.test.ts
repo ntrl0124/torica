@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { works } from "../../src/data/works.ts";
 
 const html = readFileSync("dist/index.html", "utf8");
@@ -8,6 +9,24 @@ const shipped = readdirSync("dist", { recursive: true, encoding: "utf8" })
   .filter((path) => !path.startsWith("old_portfolio") && /\.(html|js|css)$/.test(path))
   .map((path) => readFileSync(`dist/${path}`, "utf8"))
   .join("\n");
+
+test("GTMは本番サイトでだけ1回読み込む", () => {
+  const url = "https://www.googletagmanager.com/gtm.js?id=GTM-P9VCQCH3";
+  const scripts = [...html.split("</head>")[0].matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+  const tag = scripts.find(([, code]) => code.includes(url));
+  assert.ok(tag, "GTMの初期化コードが見つかりません");
+  assert.equal(html.split(url).length - 1, 1);
+
+  for (const origin of ["https://torica.me", "http://localhost:4322", "https://preview.torica.me"]) {
+    const requests: string[] = [];
+    const document = {
+      createElement: () => ({}),
+      head: { append: (script: { src: string }) => requests.push(script.src) },
+    };
+    runInNewContext(tag[1], { window: {}, document, location: { origin } });
+    assert.deepEqual(requests, origin === "https://torica.me" ? [url] : [], origin);
+  }
+});
 
 test("公開する作品のリンクが、決めた順に並ぶ", () => {
   const positions = works

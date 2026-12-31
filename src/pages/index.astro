@@ -28,6 +28,21 @@ const noteEntries = await fetchNoteEntries(noteFeedUrl);
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
+    {import.meta.env.PROD && (
+      <script is:inline>
+        // ビルド済みのページをローカルで確認するときも計測しない
+        if (location.origin === "https://torica.me") {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag("js", new Date());
+
+          const script = document.createElement("script");
+          script.async = true;
+          script.src = "https://www.googletagmanager.com/gtm.js?id=GTM-P9VCQCH3";
+          document.head.append(script);
+        }
+      </script>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{siteTitle}</title>
     <meta name="description" content={siteDescription} />
